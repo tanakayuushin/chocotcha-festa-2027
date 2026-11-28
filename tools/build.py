@@ -11,16 +11,23 @@ MAIL = 'chocotcha.festa@gmail.com'
 IG = 'https://www.instagram.com/chocotcha_festa/'
 IG_NAME = '@chocotcha_festa'
 GA_ID = 'G-MVPER0MPET'  # Google アナリティクス（GA4）の測定ID。空なら出力しない
-UPD_ISO, UPD_JA, UPD_DOT = '2026-11-27', '2026年11月27日', '2026.11.27'
-VER = '20261127a'
+UPD_ISO, UPD_JA, UPD_DOT = '2026-11-29', '2026年11月29日', '2026.11.29'
+VER = '20261129a'
 # ---- 切り替えスイッチ（代表の「現行HPの修正案」2026-11-27 の B・C 項目）----
 RECEPTION_OPEN = False   # 11/29 12:00 に True。申込みの表示を「受付中」に切り替える（B-1・B-3）
-GUIDE_LIVE = False       # 「出店・出演のご案内」（guide.html）の確定版が承認されたら True。False の間は生成しない
-FORM_URL = ''            # 専用申込フォームのURL。受付開始時に設定（空なら申込みページのボタンを出さない）
-PRIVACY_APPLY = False    # 申込みでお預かりした情報の取扱い（ご案内 4-4 と同じ文）を個人情報の欄に載せる（B-2）
+GUIDE_LIVE = True        # 「出店・出演のご案内」（guide.html）の確定版が承認されたら True。False の間は生成しない
+FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeoKCf1WsS80DhqPQrw630odjKOujN673jBJGzd1lPSABnBtQ/viewform'  # 専用申込フォームのURL。受付開始時に設定（空なら申込みページのボタンを出さない）
+PRIVACY_APPLY = True     # 申込みでお預かりした情報の取扱い（ご案内 4-4 と同じ文）を個人情報の欄に載せる（B-2）
 COOKING_BATTLE = False   # 料理対決（よりみち！Yamaguch! と共同）を「検討中」で載せる。団体名の掲載了承後に True（C-1）
 LBL_APPLY = '受付中' if RECEPTION_OPEN else '11月29日 受付開始'
 LBL_SCHED = '受付中' if RECEPTION_OPEN else '募集予定'
+# ご案内と申込フォームの案内文（受付前・受付中で変わる）
+if RECEPTION_OPEN:
+    GUIDE_SENT = '出店・出演のご案内と専用申込フォームは、<a class="txtlink" href="join.html">申込みのページ</a>に掲載しています。'
+elif GUIDE_LIVE:
+    GUIDE_SENT = '出店・出演のご案内は<a class="txtlink" href="join.html">申込みのページ</a>に掲載しています。専用申込フォームは、受付開始にあわせて同じページに掲載します。'
+else:
+    GUIDE_SENT = '出店・出演のご案内と専用申込フォームは、受付開始にあわせて<a class="txtlink" href="join.html">申込みのページ</a>に掲載します。'
 
 def ph(title, text):
     return '<div class="ph" role="note"><span class="badge prep">準備中</span><div><b>%s</b><p>%s</p></div></div>' % (title, text)
@@ -224,13 +231,15 @@ FEES = {
  'exhibit': ('非販売展示', '無料', '', ''),
  'plan':    ('主催企画の運営', '無料', '', ''),
 }
-FEE_NOTES = [
- 'キッチンカーの出店料は、参加可の通知の後、2027年1月15日（金）までに実行委員会が指定する口座へお振り込みください（振込手数料は団体の負担）。',
- '材料・仕入れなどの費用は出店者・出演者の負担が基本です。設備代等は別途相談します。',
- '非販売展示や主催企画運営に必要な実費の支援は、事前に内容を確認して個別に相談します。',
- '電源・机・椅子は、数量・仕様・費用の負担者を確認したうえで、利用できる範囲をご案内します。',
-]
-def fees(keys, notes=True):
+FEE_NOTES = {
+ 'car':     'キッチンカーの出店料は、参加可の通知の後、2027年1月15日（金）までに実行委員会が指定する口座へお振り込みください（振込手数料は団体の負担）。',
+ 'cost':    '材料・仕入れなどの費用は出店者・出演者の負担が基本です。',
+ 'support': '非販売展示や主催企画運営に必要な実費の支援は、事前に内容を確認して個別に相談します。',
+ 'equip':   'ブースには机1台・椅子2脚を貸し出せます。備品の貸出はすべて無料です（数に限りがあります。追加の備品は公式InstagramのDMでご相談ください）。会場の電源を使う機器は、申込フォームで申告してください。区画・使える電源・追加の備品は、2027年1月20日（水）までに実行委員会からお知らせします。',
+ 'power':   '会場の電源を使う機器は、機器名・消費電力（W）・同時使用台数を申込フォームで申告してください。',
+}
+FEE_NOTE_SETS = {'booth': ['car', 'cost', 'support', 'equip'], 'stage': ['cost', 'support', 'power'], 'join': ['car', 'cost', 'support', 'equip']}
+def fees(keys, notes='join'):
     cards = []
     for k in keys:
         nm, yen, unit, d = FEES[k]
@@ -240,7 +249,7 @@ def fees(keys, notes=True):
     out = ['<p class="fee-head"><span class="badge plan">確定</span>くわしい条件は、出店・出演のご案内をご確認ください。</p>',
            '<ul class="fees">' + ''.join(cards) + '</ul>']
     if notes:
-        out.append('<ul class="bullets fee-notes">' + ''.join('<li>%s</li>' % n for n in FEE_NOTES) + '</ul>')
+        out.append('<ul class="bullets fee-notes">' + ''.join('<li>%s</li>' % FEE_NOTES[k] for k in FEE_NOTE_SETS[notes]) + '</ul>')
     return '\n'.join(out)
 
 # ---- 受付開始・ご案内の公開で切り替わる部品 ----
@@ -261,6 +270,11 @@ def _join_apply():
 JOIN_APPLY = _join_apply()
 PRIVACY_APPLY_HTML = ('<p class="lead-p">出店・出演の申込みでお預かりした情報は、実行委員だけが閲覧し、参加の連絡・運営と、保健所などへの届出に使います。終了後は、次回開催のご案内のために連絡先だけを保管し、その他の情報は2027年3月末までに削除します。お問い合わせでいただいた情報の保管期間は、決まり次第このページでお知らせします。</p>'
                       if PRIVACY_APPLY else '<p class="lead-p">保管期間などの詳しい取扱いは、決まり次第このページでお知らせします。</p>')
+SCHED_D = ('出店・出演のご案内をお読みのうえ、専用申込フォームからお申し込みください。1団体1回です。' if RECEPTION_OPEN
+           else ('出店・出演のご案内をお読みのうえ、専用申込フォームからお申し込みください。専用申込フォームは、受付開始にあわせてこのページに掲載します。' if GUIDE_LIVE else '出店・出演のご案内と専用申込フォームは、受付開始にあわせてこのページに掲載します。'))
+PRIVACY_NOTE = ('申込みでお預かりした情報は、実行委員だけが閲覧し、参加の連絡・運営と、保健所などへの届出に使います。終了後は連絡先だけを保管し、その他の情報は2027年3月末までに削除します。'
+                if PRIVACY_APPLY else '申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。')
+PRIVACY_LEAD = ('申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。' )
 WAYS_NOTE = 'カラオケ大会や料理対決などのステージ企画も検討中です。' if COOKING_BATTLE else 'カラオケ大会などの参加型ステージも検討中です。'
 COOKING_LI = ('\n          <li><span class="badge tbd">検討中</span><div><b>料理対決</b><span class="d">学生団体「よりみち！Yamaguch!」と共同で、ステージでの料理対決を検討しています。内容・時間は決まり次第お知らせします。</span></div></li>'
               if COOKING_BATTLE else '')
@@ -393,7 +407,7 @@ PAGES['index.html'] = (head('index.html', '%s｜山口市・湯田温泉のバ�
   <div class="in">
     %(news_head)s
     <ul class="news">
-%(news_open)s      <li><time datetime="%(upd_iso)s">%(upd_dot)s</time><span class="badge plan">更新</span><p>出店・出演の確定までの流れと日程を更新しました。合意のご返信の期限は、第1回が12月23日（水）、第2回が2027年1月9日（土）です。出店・出演の条件は、受付開始にあわせて申込みのページに掲載する「出店・出演のご案内」にまとめます（11月24日のお知らせの「参加規約」は、この資料に含まれます）。</p></li>
+%(news_open)s      <li><time datetime="%(upd_iso)s">%(upd_dot)s</time><span class="badge plan">更新</span><p>出店・出演の確定までの流れと日程を更新しました。合意のご返信の期限は、第1回が12月23日（水）、第2回が2027年1月9日（土）です。出店・出演の条件は<a class="txtlink" href="guide.html">「出店・出演のご案内」</a>にまとめました。11月24日のお知らせの「参加規約」は、この資料に含まれます。</p></li>
       <li><time datetime="2026-11-24">2026.11.24</time><span class="badge soon">募集予定</span><p>出店・出演の申込受付は、2026年11月29日（日）12:00〜12月27日（日）23:59 です。参加規約と専用申込フォームは、受付開始にあわせて<a class="txtlink" href="join.html">申込みのページ</a>に掲載します。</p></li>
       <li><time datetime="2026-11-24">2026.11.24</time><span class="badge plan">更新</span><p>出店料・出演料が決まりました。ステージ出演料は無料（第2ステージを設置する場合も無料）、通常ブースの出店料は無料、キッチンカーは1台5,000円（1団体1台まで）です。出店・出演の条件と申込みの流れも更新しました。</p></li>
     </ul>
@@ -524,6 +538,7 @@ PAGES['timetable.html'] = (head('timetable.html', 'ステージ・出演（出�
       <div class="card">
         <h3>出演の基本</h3>
         <p>出演は1団体1枠で、1枠は15分＋転換5分を基本に調整します。複数のバンド・チームがあるサークルも、サークル全体で1枠です（2組目以降は、締切後に空きがあればご相談します）。演奏・ダンスなどの活動発表に加え、来場者向けの企画を運営する団体の相談も歓迎します。</p>
+        <p>舞台は段差のない平面で、広さは現時点で8m×4m程度の予定です（より広く使いたい場合はご相談ください）。出演人数は、現時点で最大10人程度です。リハーサルは前日2月13日（土）と当日の開場前に行います。</p>
       </div>
       <div class="card">
         <h3>第2ステージ <span class="badge tbd">検討中</span></h3>
@@ -541,30 +556,31 @@ PAGES['timetable.html'] = (head('timetable.html', 'ステージ・出演（出�
     %(h2)s
     %(fees)s
     <div class="apply">
-      <div class="tx"><h3>出演の申込み <span class="badge soon">%(lbl)s</span></h3><p>申込受付は2026年11月29日（日）12:00〜12月27日（日）23:59です。出店・出演のご案内と専用申込フォームは、受付開始にあわせて申込みのページに掲載します。出演の相談は、メールまたは公式InstagramのDMで受け付けています。</p></div>
+      <div class="tx"><h3>出演の申込み <span class="badge soon">%(lbl)s</span></h3><p>申込受付は2026年11月29日（日）12:00〜12月27日（日）23:59です。%(guide_sent)s出演の相談は、メールまたは公式InstagramのDMで受け付けています。</p></div>
       <a class="btn" href="join.html">申込みの流れを見る <span class="arr" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
 </main>
 %(next)s
-''' % dict(lbl=LBL_APPLY, h=sec_head('STAGE', 'ステージ・出演', '出演したい方への案内です。くわしい条件は、出店・出演のご案内でご確認ください。', tag='h1', hid='page-h'),
+''' % dict(lbl=LBL_APPLY, guide_sent=GUIDE_SENT, h=sec_head('STAGE', 'ステージ・出演', '出演したい方への案内です。くわしい条件は、出店・出演のご案内でご確認ください。', tag='h1', hid='page-h'),
            h2=sec_head('FEE', '出演料', hid='fee-h'),
-           fees=fees(['stage', 'plan']),
+           fees=fees(['stage', 'plan'], notes='stage'),
            next=nextstep([('join.html', '相談・申込み・料金', '出店・出演の申込み・料金'), (mailto('ステージ出演の相談'), 'メールで相談', MAIL), ('booth.html', 'ブースを出したい方', 'ブース・出店')])))
 
 # =====================================================================
 # 出店
 # =====================================================================
 PAGES['booth.html'] = (head('booth.html', 'ブース・出店（出店募集）｜%s' % NAME,
-    '山口市のバレンタイン チョコイベントに出店したい方への案内。学生団体やお店の出店を募集する予定です。山口県外のお店も歓迎。店舗単独の出店も可能。通常ブースの出店料は無料、キッチンカーは1台5,000円（1団体1台まで）。出店は原則1団体1区画。'), 'booth', '''
+    '山口市のバレンタイン チョコイベントに出店したい方への案内。学生団体やお店の出店を募集します。山口県外のお店も歓迎。店舗単独の出店も可能。通常ブースの出店料は無料、キッチンカーは1台5,000円（1団体1台まで）。出店は原則1団体1区画。'), 'booth', '''
 <main id="main">
 <section class="sec" aria-labelledby="page-h">
   <div class="in">
     %(h)s
     <div class="card" style="max-width:860px;margin:0 auto">
-      <h2 class="sub-head">出店のかたち <span class="badge new">募集予定</span></h2>
-      <p class="lead-p">学生団体やお店の出店を募集する予定です。山口県外のお店も歓迎します。店舗単独の出店も可能です。学生が主体となる売場では、商品の仕入れや委託販売先の相談も受け付けます。</p>
+      <h2 class="sub-head">出店のかたち <span class="badge new">%(lbl_s)s</span></h2>
+      <p class="lead-p">学生団体やお店の出店を募集します。山口県外のお店も歓迎します。店舗単独の出店も可能です。学生が主体となる売場では、商品の仕入れや委託販売先の相談も受け付けます。</p>
+      <p class="lead-p">出店せずに、商品の委託販売だけを希望する店舗も申し込めます。相手の団体探しは実行委員会が手伝います（成立はお約束できません）。</p>
       <p class="lead-p">各団体が考える「バレンタインやチョコの楽しみ方」を、商品・飾りつけ・体験などで教えてください。</p>
     </div>
   </div>
@@ -577,11 +593,11 @@ PAGES['booth.html'] = (head('booth.html', 'ブース・出店（出店募集）�
       <li class="piece"><span class="n" aria-hidden="true">01</span><span class="t">調理を伴う飲食販売</span><p>会場で調理して提供する飲食の販売です。</p></li>
       <li class="piece"><span class="n" aria-hidden="true">02</span><span class="t">会場で調理しない飲食販売</span><p>既存の個包装菓子を仕入れる、店舗の商品を預かって販売するなど。</p></li>
       <li class="piece"><span class="n" aria-hidden="true">03</span><span class="t">物販</span><p>食品以外の商品の販売です。</p></li>
-      <li class="piece"><span class="n" aria-hidden="true">04</span><span class="t">体験</span><p>体験枠では飲食販売を行いません。</p></li>
+      <li class="piece"><span class="n" aria-hidden="true">04</span><span class="t">体験</span><p>同じブースで食品（包装済みのお菓子を含む）を売る・配る場合は、食品を扱う区画として申し込んでください。</p></li>
       <li class="piece"><span class="n" aria-hidden="true">05</span><span class="t">非販売展示</span><p>販売を行わない展示です。</p></li>
     </ul>
     <ul class="bullets" style="margin-top:22px">
-      <li>「会場で調理しない飲食販売」は、既存の個包装菓子を仕入れる、店舗の商品を預かって販売するなどです。体験枠では飲食販売を行いません。</li>
+      <li>「会場で調理しない飲食販売」は、既存の個包装菓子を仕入れる、店舗の商品を預かって販売するなどです。体験と同じブースで食品（包装済みのお菓子を含む）を売る・配る場合は、食品を扱う区画として申し込んでください。</li>
       <li>必要な設備・保管方法・販売主体などを事前に確認します。</li>
       <li>出店は原則1団体1区画です。ステージ1枠との両方に申し込めます。2区画目以降は、締切後に空きがあればご相談します。</li>
       <li>キッチンカーは1台5,000円で、1団体1台までです。通常出演・ステージ企画運営は<a class="txtlink" href="timetable.html#perform">出演のページ</a>でご案内します。</li>
@@ -595,17 +611,17 @@ PAGES['booth.html'] = (head('booth.html', 'ブース・出店（出店募集）�
     %(h3)s
     %(fees)s
     <div class="apply">
-      <div class="tx"><h3>出店の申込み <span class="badge soon">%(lbl)s</span></h3><p>申込受付は2026年11月29日（日）12:00〜12月27日（日）23:59です。出店・出演のご案内と専用申込フォームは、受付開始にあわせて申込みのページに掲載します。出店の相談は、メールまたは公式InstagramのDMで受け付けています。</p></div>
+      <div class="tx"><h3>出店の申込み <span class="badge soon">%(lbl)s</span></h3><p>申込受付は2026年11月29日（日）12:00〜12月27日（日）23:59です。%(guide_sent)s出店の相談は、メールまたは公式InstagramのDMで受け付けています。</p></div>
       <a class="btn" href="join.html">申込みの流れを見る <span class="arr" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
 </main>
 %(next)s
-''' % dict(lbl=LBL_APPLY, h=sec_head('BOOTH', 'ブース・出店', '出店したい方への案内です。募集する出店のかたちと出店料をご案内します。くわしい条件は、出店・出演のご案内でご確認ください。', tag='h1', hid='page-h'),
+''' % dict(lbl=LBL_APPLY, lbl_s=LBL_SCHED, guide_sent=GUIDE_SENT, h=sec_head('BOOTH', 'ブース・出店', '出店したい方への案内です。募集する出店のかたちと出店料をご案内します。くわしい条件は、出店・出演のご案内でご確認ください。', tag='h1', hid='page-h'),
            h2=sec_head('TYPES', '募集する出店のかたち', hid='types-h'),
            h3=sec_head('FEE', '出店料', hid='fee-h'),
-           fees=fees(['booth', 'car', 'exhibit']),
+           fees=fees(['booth', 'car', 'exhibit'], notes='booth'),
            next=nextstep([('join.html', '相談・申込み・料金', '出店・出演の申込み・料金'), (mailto('出店の相談'), 'メールで相談', MAIL), ('timetable.html#perform', 'ステージに出たい方', 'ステージ・出演')])))
 
 # =====================================================================
@@ -629,7 +645,7 @@ PAGES['join.html'] = (head('join.html', '出店・出演の申込み・料金｜
         %(ph_5)s
       </div>
     </div>
-    <p class="note-box" style="margin-top:22px">申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。協賛者への名簿の自動提供は行いません。詳しい取扱いは<a class="txtlink" href="contact.html#privacy">「個人情報について」</a>をご確認ください。</p>
+    <p class="note-box" style="margin-top:22px">%(privacy_note)s協賛者への名簿の自動提供は行いません。詳しい取扱いは<a class="txtlink" href="contact.html#privacy">「個人情報について」</a>をご確認ください。</p>
   </div>
 </section>
 
@@ -652,9 +668,9 @@ PAGES['join.html'] = (head('join.html', '出店・出演の申込み・料金｜
     %(h3)s
     <div class="card" style="max-width:860px;margin:0 auto">
       <ul class="list">
-        <li><span class="badge soon">%(lbl_s)s</span><div><b>申込受付　2026年11月29日（日）12:00〜12月27日（日）23:59</b><span class="d">出店・出演のご案内と専用申込フォームは、受付開始にあわせてこのページに掲載します。</span></div></li>
-        <li><span class="badge plan">予定</span><div><b>結果の通知</b><span class="d">12月13日（日）までの申込みは12月16日（水）までに、12月14日（月）以降の申込みは12月29日（火）までにメールでお知らせします。申込みの順番を基本に、学生団体やジャンルのバランスも考えて決めます。</span></div></li>
-        <li><span class="badge plan">予定</span><div><b>合意の返信と紹介文・写真の提出</b><span class="d">12月16日（水）までに通知した団体は12月23日（水）まで、12月29日（火）までに通知した団体は2027年1月9日（土）までにご返信ください。ご返信いただいた時点で出店・出演が確定します。繰上げなどで個別にお知らせする場合は、その通知で期限をお示しします。</span></div></li>
+        <li><span class="badge soon">%(lbl_s)s</span><div><b>申込受付　2026年11月29日（日）12:00〜12月27日（日）23:59</b><span class="d">%(sched_d)s</span></div></li>
+        <li><span class="badge plan">予定</span><div><b>結果の通知</b><span class="d">12月13日（日）までの申込みは12月16日（水）までに、12月14日（月）以降の申込みは12月29日（火）までに、責任者へメールでお知らせします。申込みの順番を基本に、学生団体やジャンルのバランスも考えて決めます。</span></div></li>
+        <li><span class="badge plan">予定</span><div><b>合意の返信と紹介文・写真の提出</b><span class="d">第1回は12月23日（水）まで、第2回は2027年1月9日（土）までにご返信ください。ご返信いただいた時点で出店・出演が確定します。繰上げなどで個別にお知らせする場合は、その通知で期限をお示しします。</span></div></li>
         <li><span class="badge plan">予定</span><div><b>2027年1月15日（金）の締切</b><span class="d">キッチンカーの出店料の振込、食品の最終版とアレルゲンの一覧、ステージの音源・進行表・機材表の提出。</span></div></li>
       </ul>
     </div>
@@ -669,7 +685,7 @@ PAGES['join.html'] = (head('join.html', '出店・出演の申込み・料金｜
 </section>
 </main>
 %(next)s
-''' % dict(ph_5=JOIN_APPLY, lbl=LBL_APPLY, lbl_s=LBL_SCHED, h=sec_head('JOIN', '出店・出演の申込み・料金', '出店・出演・展示・企画運営を考えている方への案内です。来場に申込みは必要ありません。', tag='h1', hid='page-h'),
+''' % dict(ph_5=JOIN_APPLY, lbl=LBL_APPLY, lbl_s=LBL_SCHED, sched_d=SCHED_D, privacy_note=PRIVACY_NOTE, h=sec_head('JOIN', '出店・出演の申込み・料金', '出店・出演・展示・企画運営を考えている方への案内です。来場に申込みは必要ありません。', tag='h1', hid='page-h'),
            h2=sec_head('FLOW', '申込みから出店・出演の確定まで', hid='flow-h'),
            h3=sec_head('SCHEDULE', '募集の日程', hid='sched-h'),
            h4=sec_head('FEE', '出店料・出演料', hid='fees-h'),
@@ -731,8 +747,8 @@ FAQ = [
  ('駐車場はありますか？', ['駐車場のご案内は決まり次第お知らせします。なるべく公共交通機関をご利用ください。']),
  ('支払いは何が使えますか？', ['各ブースによって異なります。決まり次第、出店者紹介とあわせて掲載します。']),
  ('お酒はありますか？', ['決まり次第お知らせします。20歳未満の方への提供はいたしません。']),
- ('学生じゃなくても出店できますか？', ['はい。学生団体やお店の出店を募集します。店舗単独の出店も可能です。山口県外のお店も歓迎します。出店は原則1団体1区画、キッチンカーは1団体1台まで（1台5,000円）です。']),
- ('出店・出演の申込みはいつからですか？', ['出店・出演の申込受付は2026年11月29日（日）12:00〜12月27日（日）23:59です。出店・出演のご案内と専用申込フォームは、受付開始にあわせて<a class="txtlink" href="join.html">申込みのページ</a>に掲載します。', '出店・出演の相談は、<a class="txtlink" href="%s">メール</a>または<a class="txtlink" href="%s" target="_blank" rel="noopener">公式InstagramのDM</a>で相談を受け付けています。' % (mailto('出店・出演の相談'), IG)]),
+ ('学生じゃなくても出店できますか？', ['はい。学生団体やお店の出店を募集します。店舗単独の出店も可能で、山口県外のお店も歓迎します。出店は原則1団体1区画、キッチンカーは1団体1台まで（1台5,000円）です。']),
+ ('出店・出演の申込みはいつからですか？', ['出店・出演の申込受付は2026年11月29日（日）12:00〜12月27日（日）23:59です。' + GUIDE_SENT, '出店・出演の相談は、<a class="txtlink" href="%s">メール</a>または<a class="txtlink" href="%s" target="_blank" rel="noopener">公式InstagramのDM</a>で相談を受け付けています。' % (mailto('出店・出演の相談'), IG)]),
  ('フォームを送れば出店・出演は確定しますか？', ['フォームの送信だけでは出店・出演は確定しません。主催から連絡し、条件を確認します。くわしくは<a class="txtlink" href="join.html#flow-h">申込みから出店・出演の確定までの流れ</a>をご覧ください。第1回の通知は12月23日（水）まで、第2回の通知は2027年1月9日（土）までに合意をご返信いただいた時点で確定します。']),
  ('協力・協賛をしたいのですが。', ['協賛、物品・設備の協力、展示の提供、企画運営など、関わり方をご相談ください。<a class="txtlink" href="contact.html#support">協力・協賛のご相談</a>からご連絡いただけます。']),
 ]
@@ -788,7 +804,7 @@ PAGES['contact.html'] = (head('contact.html', 'お問い合わせ・協力｜%s'
   <div class="in">
     %(h3)s
     <div class="card" style="max-width:860px;margin:0 auto">
-      <p class="lead-p">申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。協賛者への名簿の自動提供は行いません。</p>
+      <p class="lead-p">%(privacy_lead)s協賛者への名簿の自動提供は行いません。</p>
       <p class="lead-p">このサイトでは、閲覧状況を把握し内容を改善するために、次のアクセス解析を利用しています。いずれも個人を特定する情報は収集しません。</p>
       <ul class="bullets" style="margin-top:12px">
         <li><b>Google アナリティクス</b>（Google LLC）：閲覧したページ、押したリンク、閲覧日時、おおよその地域、端末やブラウザの種類などが Google に送信されます。Cookie を使って同じ端末からの再訪問を区別します。IPアドレスは匿名化して扱います。Google の<a class="txtlink" href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">データ利用の説明（外部サイト）</a></li>
@@ -803,7 +819,7 @@ PAGES['contact.html'] = (head('contact.html', 'お問い合わせ・協力｜%s'
 %(next)s
 ''' % dict(h=sec_head('CONTACT', 'お問い合わせ・協力', '来場・出店・出演・取材・協力のご相談はこちらへ。', tag='h1', hid='page-h'),
            h2=sec_head('SUPPORT', '企画を一緒につくってくださる方へ', '協賛、物品・設備の協力、展示の提供、企画運営など、関わり方をご相談ください。協力内容やご紹介の方法は、個別に確認します。', hid='support-h'),
-           privacy_apply=PRIVACY_APPLY_HTML, h3=sec_head('PRIVACY', '個人情報について', hid='privacy-h'),
+           privacy_apply=PRIVACY_APPLY_HTML, privacy_lead=PRIVACY_LEAD, h3=sec_head('PRIVACY', '個人情報について', hid='privacy-h'),
            org=ORG, mail=MAIL, ig=IG, ig_name=IG_NAME, m_support=mailto('協力・協賛の相談'), ph_sup=(('<h3 class="sub-head" style="margin-top:28px">ご協賛・ご協力いただいている皆さま</h3>' + supporters_html()) if (SUPPORTERS and SUPPORTERS_LIVE) else ph('ご協力いただく皆さまの紹介','承諾をいただいた方から、ここと各ページの下部でご紹介します。')) + tiers_html(),
            next=nextstep([('join.html', '相談・申込み・料金', '出店・出演の申込み・料金'), ('enjoy.html', '来場者向けの案内', '当日の楽しみ方'), ('faq.html', '入場料・雨の日など', 'よくある質問')])))
 
