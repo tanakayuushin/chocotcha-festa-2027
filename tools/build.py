@@ -12,7 +12,7 @@ IG = 'https://www.instagram.com/chocotcha_festa/'
 IG_NAME = '@chocotcha_festa'
 GA_ID = 'G-MVPER0MPET'  # Google アナリティクス（GA4）の測定ID。空なら出力しない
 UPD_ISO, UPD_JA, UPD_DOT = '2026-11-29', '2026年11月29日', '2026.11.29'
-VER = '20261129b'
+VER = '20261129c'
 # ---- 切り替えスイッチ（代表の「現行HPの修正案」2026-11-27 の B・C 項目）----
 RECEPTION_OPEN = True    # 11/29 12:00 に True。申込みの表示を「受付中」に切り替える（B-1・B-3）
 GUIDE_LIVE = True        # 「出店・出演のご案内」（guide.html）の確定版が承認されたら True。False の間は生成しない
@@ -101,7 +101,7 @@ def header(page):
         cur = ' class="on" aria-current="page"' if href == page else ''
         links.append('      <a href="%s"%s>%s</a>' % (href, cur, label))
     cta_cur = ' aria-current="page"' if page == 'join.html' else ''
-    links.append('      <a href="join.html" class="cta"%s>申込み</a>' % cta_cur)
+    links.append('      <a href="join.html" class="cta"%s>出店・出演の申込み</a>' % cta_cur)
     return '''<body data-page="%s">
 <a class="skip" href="#main">本文へ移動</a>
 
