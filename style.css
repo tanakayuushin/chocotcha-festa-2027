@@ -619,3 +619,6 @@ a.sup-chip:hover{transform:translateY(-2px)}
 /* 改行の位置（代表の修正案 2026-11-27 A-8）: 本文は文節で改行し、最終行が1〜2文字だけにならないように。Chrome/Edge 119+ で有効、他は無視される */
 main p,main li,main dd{word-break:auto-phrase;text-wrap:pretty}
 h1,h2,h3{text-wrap:balance}
+
+/* ABOUT のリボン飾り（.bow）が 861〜1024px 幅で右に6pxはみ出して横スクロールが出ていたため、区画の横方向だけで切る */
+.about{overflow-x:clip}
