@@ -19,6 +19,7 @@ GUIDE_LIVE = True        # 「出店・出演のご案内」（guide.html）の�
 FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeoKCf1WsS80DhqPQrw630odjKOujN673jBJGzd1lPSABnBtQ/viewform'  # 専用申込フォームのURL。受付開始時に設定（空なら申込みページのボタンを出さない）
 PRIVACY_APPLY = True     # 申込みでお預かりした情報の取扱い（ご案内 4-4 と同じ文）を個人情報の欄に載せる（B-2）
 COOKING_BATTLE = False   # 料理対決（よりみち！Yamaguch! と共同）を「検討中」で載せる。団体名の掲載了承後に True（C-1）
+COOKING_LOGO = ''        # よりみち！Yamaguch! のロゴ（例: partners/yorimichi-logo.png）。団体から使用許諾つきで受け取ったファイルだけ置く。空なら文字だけ
 LBL_APPLY = '受付中' if RECEPTION_OPEN else '11月29日 受付開始'
 LBL_SCHED = '受付中' if RECEPTION_OPEN else '募集予定'
 # ご案内と申込フォームの案内文（受付前・受付中で変わる）
@@ -276,7 +277,8 @@ PRIVACY_NOTE = ('申込みでお預かりした情報は、実行委員だけが
                 if PRIVACY_APPLY else '申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。')
 PRIVACY_LEAD = ('申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。' )
 WAYS_NOTE = 'カラオケ大会や料理対決などのステージ企画も検討中です。' if COOKING_BATTLE else 'カラオケ大会などの参加型ステージも検討中です。'
-COOKING_LI = ('\n          <li><span class="badge tbd">検討中</span><div><b>料理対決</b><span class="d">学生団体「よりみち！Yamaguch!」と共同で、ステージでの料理対決を検討しています。内容・時間は決まり次第お知らせします。</span></div></li>'
+COOKING_LI = ('\n          <li><span class="badge tbd">検討中</span><div><b>料理対決</b><span class="d">学生団体「よりみち！Yamaguch!」と共同で、ステージでの料理対決を検討しています。内容・時間は決まり次第お知らせします。</span>%s</div></li>'
+              % ('<img class="co-logo" src="%s" alt="よりみち！Yamaguch! のロゴ" width="120" height="120" loading="lazy">' % COOKING_LOGO if COOKING_LOGO else '')
               if COOKING_BATTLE else '')
 
 PAGES = {}
