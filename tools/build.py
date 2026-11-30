@@ -12,7 +12,7 @@ IG = 'https://www.instagram.com/chocotcha_festa/'
 IG_NAME = '@chocotcha_festa'
 GA_ID = 'G-MVPER0MPET'  # Google アナリティクス（GA4）の測定ID。空なら出力しない
 UPD_ISO, UPD_JA, UPD_DOT = '2026-11-30', '2026年11月30日', '2026.11.30'
-VER = '20261130a'
+VER = '20261130b'
 # ---- 切り替えスイッチ（代表の「現行HPの修正案」2026-11-27 の B・C 項目）----
 RECEPTION_OPEN = True    # 11/29 12:00 に True。申込みの表示を「受付中」に切り替える（B-1・B-3）
 GUIDE_LIVE = True        # 「出店・出演のご案内」（guide.html）の確定版が承認されたら True。False の間は生成しない
@@ -278,10 +278,13 @@ PRIVACY_NOTE = ('申込みでお預かりした情報は、実行委員だけが
                 if PRIVACY_APPLY else '申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。')
 PRIVACY_LEAD = ('申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。' )
 WAYS_NOTE = 'カラオケ大会や料理対決などのステージ企画も検討中です。' if COOKING_BATTLE else 'カラオケ大会などの参加型ステージも検討中です。'
-COOKING_LI = ('\n          <li><span class="badge tbd">検討中</span><div><b>料理対決</b><span class="d">学生団体「よりみち！Yamaguch!」と共同で、ステージでの料理対決を検討しています。内容・時間は決まり次第お知らせします。</span>%s</div></li>'
-              % (('<img class="co-logo" src="%s" alt="よりみち！Yamaguch! のロゴ" width="120" height="120" loading="lazy">' % COOKING_LOGO if COOKING_LOGO else '')
-                 + ('<p class="co-links">よりみち！Yamaguch!：%s</p>' % '　'.join('<a class="txtlink" href="%s" target="_blank" rel="noopener">%s（外部サイト）</a>' % (u, l) for l, u in COOKING_LINKS) if COOKING_LINKS else ''))
-              if COOKING_BATTLE else '')
+COOKING_LI = ''
+if COOKING_BATTLE:
+    _logo = ('<img class="co-logo" src="%s" alt="" width="96" height="96" loading="lazy">' % COOKING_LOGO) if COOKING_LOGO else ''
+    _links = ''.join('<a class="btn sm ghost" href="%s" target="_blank" rel="noopener">%s<span class="sr">（別タブで開きます）</span></a>' % (u, l) for l, u in COOKING_LINKS)
+    _box = ('<div class="co-box">%s<div class="co-tx"><span class="co-name">学生団体 よりみち！Yamaguch!</span>%s</div></div>'
+            % (_logo, ('<div class="acts">%s</div>' % _links) if _links else '')) if (_logo or _links) else ''
+    COOKING_LI = ('\n          <li><span class="badge tbd">検討中</span><div><b>料理対決</b><span class="d">学生団体「よりみち！Yamaguch!」と共同で、ステージでの料理対決を検討しています。内容・時間は決まり次第お知らせします。</span>%s</div></li>' % _box)
 
 PAGES = {}
 
