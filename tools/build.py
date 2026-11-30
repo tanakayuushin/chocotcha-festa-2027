@@ -11,16 +11,16 @@ MAIL = 'chocotcha.festa@gmail.com'
 IG = 'https://www.instagram.com/chocotcha_festa/'
 IG_NAME = '@chocotcha_festa'
 GA_ID = 'G-MVPER0MPET'  # Google アナリティクス（GA4）の測定ID。空なら出力しない
-UPD_ISO, UPD_JA, UPD_DOT = '2026-11-29', '2026年11月29日', '2026.11.29'
-VER = '20261129d'
+UPD_ISO, UPD_JA, UPD_DOT = '2026-11-30', '2026年11月30日', '2026.11.30'
+VER = '20261130a'
 # ---- 切り替えスイッチ（代表の「現行HPの修正案」2026-11-27 の B・C 項目）----
 RECEPTION_OPEN = True    # 11/29 12:00 に True。申込みの表示を「受付中」に切り替える（B-1・B-3）
 GUIDE_LIVE = True        # 「出店・出演のご案内」（guide.html）の確定版が承認されたら True。False の間は生成しない
 FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeoKCf1WsS80DhqPQrw630odjKOujN673jBJGzd1lPSABnBtQ/viewform'  # 専用申込フォームのURL。受付開始時に設定（空なら申込みページのボタンを出さない）
 PRIVACY_APPLY = True     # 申込みでお預かりした情報の取扱い（ご案内 4-4 と同じ文）を個人情報の欄に載せる（B-2）
-COOKING_BATTLE = False   # 料理対決（よりみち！Yamaguch! と共同）を「検討中」で載せる。団体名の掲載了承後に True（C-1）
-COOKING_LOGO = ''        # よりみち！Yamaguch! のロゴ（例: partners/yorimichi-logo.png）。団体から使用許諾つきで受け取ったファイルだけ置く。空なら文字だけ
-COOKING_SNS = ''         # よりみち！Yamaguch! の公式SNSのURL（例: https://www.instagram.com/xxxx/）。空ならリンクを出さない
+COOKING_BATTLE = True    # 料理対決（よりみち！Yamaguch! と共同）を「検討中」で載せる。団体名の掲載了承後に True（C-1）
+COOKING_LOGO = 'partners/yorimichi-logo.webp'  # よりみち！Yamaguch! のロゴ（例: partners/yorimichi-logo.png）。団体から使用許諾つきで受け取ったファイルだけ置く。空なら文字だけ
+COOKING_LINKS = [('公式Instagram', 'https://www.instagram.com/yorimichi_yamaguchi/'), ('ホームページ', 'https://yorimichi-yamaguchi.my.canva.site/')]  # よりみち！Yamaguch! の公式リンク（オーナー提供 2026-11-30）。空なら出さない
 LBL_APPLY = '受付中' if RECEPTION_OPEN else '11月29日 受付開始'
 LBL_SCHED = '受付中' if RECEPTION_OPEN else '募集予定'
 # ご案内と申込フォームの案内文（受付前・受付中で変わる）
@@ -280,7 +280,7 @@ PRIVACY_LEAD = ('申込み・お問い合わせの情報は、内容確認、連
 WAYS_NOTE = 'カラオケ大会や料理対決などのステージ企画も検討中です。' if COOKING_BATTLE else 'カラオケ大会などの参加型ステージも検討中です。'
 COOKING_LI = ('\n          <li><span class="badge tbd">検討中</span><div><b>料理対決</b><span class="d">学生団体「よりみち！Yamaguch!」と共同で、ステージでの料理対決を検討しています。内容・時間は決まり次第お知らせします。</span>%s</div></li>'
               % (('<img class="co-logo" src="%s" alt="よりみち！Yamaguch! のロゴ" width="120" height="120" loading="lazy">' % COOKING_LOGO if COOKING_LOGO else '')
-                 + ('<a class="txtlink co-sns" href="%s" target="_blank" rel="noopener">よりみち！Yamaguch! の公式%s（外部サイト）</a>' % (COOKING_SNS, 'Instagram' if 'instagram.com' in COOKING_SNS else 'X' if ('x.com' in COOKING_SNS or 'twitter.com' in COOKING_SNS) else 'SNS') if COOKING_SNS else ''))
+                 + ('<p class="co-links">よりみち！Yamaguch!：%s</p>' % '　'.join('<a class="txtlink" href="%s" target="_blank" rel="noopener">%s（外部サイト）</a>' % (u, l) for l, u in COOKING_LINKS) if COOKING_LINKS else ''))
               if COOKING_BATTLE else '')
 
 PAGES = {}
