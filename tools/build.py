@@ -12,7 +12,7 @@ IG = 'https://www.instagram.com/chocotcha_festa/'
 IG_NAME = '@chocotcha_festa'
 GA_ID = 'G-MVPER0MPET'  # Google アナリティクス（GA4）の測定ID。空なら出力しない
 UPD_ISO, UPD_JA, UPD_DOT = '2026-11-30', '2026年11月30日', '2026.11.30'
-VER = '20261130b'
+VER = '20261130d'
 # ---- 切り替えスイッチ（代表の「現行HPの修正案」2026-11-27 の B・C 項目）----
 RECEPTION_OPEN = True    # 11/29 12:00 に True。申込みの表示を「受付中」に切り替える（B-1・B-3）
 GUIDE_LIVE = True        # 「出店・出演のご案内」（guide.html）の確定版が承認されたら True。False の間は生成しない
@@ -23,6 +23,7 @@ COOKING_LOGO = 'partners/yorimichi-logo.webp'  # よりみち！Yamaguch! のロ
 COOKING_LINKS = [('公式Instagram', 'https://www.instagram.com/yorimichi_yamaguchi/'), ('ホームページ', 'https://yorimichi-yamaguchi.my.canva.site/')]  # よりみち！Yamaguch! の公式リンク（オーナー提供 2026-11-30）。空なら出さない
 LBL_APPLY = '受付中' if RECEPTION_OPEN else '11月29日 受付開始'
 LBL_SCHED = '受付中' if RECEPTION_OPEN else '募集予定'
+GUIDE_A = '<a class="txtlink" href="guide.html">出店・出演のご案内</a>' if GUIDE_LIVE else '出店・出演のご案内'  # 本文中の資料名（公開後はリンク）
 # ご案内と申込フォームの案内文（受付前・受付中で変わる）
 if RECEPTION_OPEN:
     GUIDE_SENT = '出店・出演のご案内と専用申込フォームは、<a class="txtlink" href="join.html">申込みのページ</a>に掲載しています。'
@@ -248,7 +249,7 @@ def fees(keys, notes='join'):
         y = '<span class="yen">%s<small>%s</small></span>' % (yen, unit) if unit else '<span class="yen">%s</span>' % yen
         dd = '<span class="d">%s</span>' % d if d else ''
         cards.append('<li class="fee"><span class="nm">%s</span>%s%s</li>' % (nm, y, dd))
-    out = ['<p class="fee-head"><span class="badge plan">確定</span>くわしい条件は、出店・出演のご案内をご確認ください。</p>',
+    out = ['<p class="fee-head"><span class="badge plan">確定</span><span>くわしい条件は、%sをご確認ください。</span></p>' % GUIDE_A,
            '<ul class="fees">' + ''.join(cards) + '</ul>']
     if notes:
         out.append('<ul class="bullets fee-notes">' + ''.join('<li>%s</li>' % FEE_NOTES[k] for k in FEE_NOTE_SETS[notes]) + '</ul>')
@@ -272,7 +273,7 @@ def _join_apply():
 JOIN_APPLY = _join_apply()
 PRIVACY_APPLY_HTML = ('<p class="lead-p">出店・出演の申込みでお預かりした情報は、実行委員だけが閲覧し、参加の連絡・運営と、保健所などへの届出に使います。終了後は、次回開催のご案内のために連絡先だけを保管し、その他の情報は2027年3月末までに削除します。お問い合わせでいただいた情報の保管期間は、決まり次第このページでお知らせします。</p>'
                       if PRIVACY_APPLY else '<p class="lead-p">保管期間などの詳しい取扱いは、決まり次第このページでお知らせします。</p>')
-SCHED_D = ('出店・出演のご案内をお読みのうえ、専用申込フォームからお申し込みください。1団体1回です。' if RECEPTION_OPEN
+SCHED_D = (GUIDE_A + 'をお読みのうえ、専用申込フォームからお申し込みください。1団体1回です。' if RECEPTION_OPEN
            else ('出店・出演のご案内をお読みのうえ、専用申込フォームからお申し込みください。専用申込フォームは、受付開始にあわせてこのページに掲載します。' if GUIDE_LIVE else '出店・出演のご案内と専用申込フォームは、受付開始にあわせてこのページに掲載します。'))
 PRIVACY_NOTE = ('申込みでお預かりした情報は、実行委員だけが閲覧し、参加の連絡・運営と、保健所などへの届出に使います。終了後は連絡先だけを保管し、その他の情報は2027年3月末までに削除します。'
                 if PRIVACY_APPLY else '申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。')
@@ -285,6 +286,11 @@ if COOKING_BATTLE:
     _box = ('<div class="co-box">%s<div class="co-tx"><span class="co-name">学生団体 よりみち！Yamaguch!</span>%s</div></div>'
             % (_logo, ('<div class="acts">%s</div>' % _links) if _links else '')) if (_logo or _links) else ''
     COOKING_LI = ('\n          <li><span class="badge tbd">検討中</span><div><b>料理対決</b><span class="d">学生団体「よりみち！Yamaguch!」と共同で、ステージでの料理対決を検討しています。内容・時間は決まり次第お知らせします。</span>%s</div></li>' % _box)
+
+STAGE_PLAN = ('<ul class="list">\n'
+              '          <li><span class="badge prep">準備中</span><div><b>学生や地域の団体による演奏・ダンス</b><span class="d">出演団体を募集中です</span></div></li>\n'
+              '          <li><span class="badge tbd">検討中</span><div><b>カラオケ大会などの参加型ステージ</b><span class="d">内容は決まり次第お知らせします</span></div></li>%s\n'
+              '        </ul>' % COOKING_LI)
 
 PAGES = {}
 
@@ -483,11 +489,9 @@ PAGES['enjoy.html'] = (head('enjoy.html', '当日の楽しみ方（チョコ・�
       </div>
       <div class="card">
         <h3>ステージで予定していること</h3>
-        <ul class="list">
-          <li><span class="badge prep">準備中</span><div><b>学生や地域の団体による演奏・ダンス</b><span class="d">出演団体を募集する予定です</span></div></li>
-          <li><span class="badge tbd">検討中</span><div><b>カラオケ大会などの参加型ステージ</b><span class="d">内容は決まり次第お知らせします</span></div></li>%(cooking)s
-        </ul>
+        %(stage_plan)s
         %(ph_perf)s
+        <p class="xref">出演を考えている団体の方は <a class="txtlink" href="timetable.html#perform">ステージ・出演</a> のページへ。</p>
       </div>
     </div>
   </div>
@@ -497,6 +501,7 @@ PAGES['enjoy.html'] = (head('enjoy.html', '当日の楽しみ方（チョコ・�
   <div class="in">
     %(h_shops)s
     %(ph_shops)s
+    <p class="xref">出店を考えている方は <a class="txtlink" href="booth.html">ブース・出店</a> のページへ。</p>
   </div>
 </section>
 
@@ -525,7 +530,7 @@ PAGES['enjoy.html'] = (head('enjoy.html', '当日の楽しみ方（チョコ・�
 ''' % dict(h=sec_head('ENJOY', '当日の楽しみ方', 'こんな楽しみ方を準備しています。内容・出店者・時間は、決まり次第このページでお知らせします。', tag='h1', hid='page-h'),
            h_stage=sec_head('STAGE', 'ステージの予定', hid='stage-h'),
            ph_tt=ph('タイムテーブル','出演団体と時間が決まり次第、ここに掲載します。'),
-           ph_perf=ph('出演団体の紹介','決まり次第、ここに掲載します。'), ways_note=WAYS_NOTE, cooking=COOKING_LI,
+           ph_perf=ph('出演団体の紹介','決まり次第、ここに掲載します。'), ways_note=WAYS_NOTE, stage_plan=STAGE_PLAN,
            h_shops=sec_head('SHOPS', '出店者の紹介', hid='shops-h'),
            ph_shops=ph('出店者の紹介','決まり次第、ここに掲載します。'),
            h2=sec_head('EVENT', 'BINGOとチョコまき', hid='bingo-h'),
@@ -552,7 +557,12 @@ PAGES['timetable.html'] = (head('timetable.html', 'ステージ・出演（出�
         <p>第2ステージは、申込状況を見て設置を判断します。設置する場合も出演料は無料です。利用施設・設備は決まり次第ご案内します。</p>
       </div>
     </div>
-    <p class="note-box" style="margin-top:22px">当日のステージの予定と出演団体の紹介は、<a class="txtlink" href="enjoy.html#stage">当日の楽しみ方</a>のページでご案内します。</p>
+    <div class="card" style="margin-top:22px">
+      <h3>ステージで予定していること</h3>
+      <p class="lead-p" style="margin-bottom:6px">出演団体の発表のほかに、こんな企画を予定・検討しています。</p>
+      %(stage_plan)s
+    </div>
+    <p class="note-box" style="margin-top:22px">当日のタイムテーブルと出演団体の紹介は、<a class="txtlink" href="enjoy.html#stage">当日の楽しみ方</a>のページでご案内します。</p>
   </div>
 </section>
 
@@ -570,7 +580,7 @@ PAGES['timetable.html'] = (head('timetable.html', 'ステージ・出演（出�
 </section>
 </main>
 %(next)s
-''' % dict(lbl=LBL_APPLY, guide_sent=GUIDE_SENT, h=sec_head('STAGE', 'ステージ・出演', '出演したい方への案内です。くわしい条件は、出店・出演のご案内でご確認ください。', tag='h1', hid='page-h'),
+''' % dict(lbl=LBL_APPLY, guide_sent=GUIDE_SENT, stage_plan=STAGE_PLAN, h=sec_head('STAGE', 'ステージ・出演', '出演したい方への案内です。くわしい条件は、%sでご確認ください。' % GUIDE_A, tag='h1', hid='page-h'),
            h2=sec_head('FEE', '出演料', hid='fee-h'),
            fees=fees(['stage', 'plan'], notes='stage'),
            next=nextstep([('join.html', '相談・申込み・料金', '出店・出演の申込み・料金'), (mailto('ステージ出演の相談'), 'メールで相談', MAIL), ('booth.html', 'ブースを出したい方', 'ブース・出店')])))
@@ -625,7 +635,7 @@ PAGES['booth.html'] = (head('booth.html', 'ブース・出店（出店募集）�
 </section>
 </main>
 %(next)s
-''' % dict(lbl=LBL_APPLY, lbl_s=LBL_SCHED, guide_sent=GUIDE_SENT, h=sec_head('BOOTH', 'ブース・出店', '出店したい方への案内です。募集する出店のかたちと出店料をご案内します。くわしい条件は、出店・出演のご案内でご確認ください。', tag='h1', hid='page-h'),
+''' % dict(lbl=LBL_APPLY, lbl_s=LBL_SCHED, guide_sent=GUIDE_SENT, h=sec_head('BOOTH', 'ブース・出店', '出店したい方への案内です。募集する出店のかたちと出店料をご案内します。くわしい条件は、%sでご確認ください。' % GUIDE_A, tag='h1', hid='page-h'),
            h2=sec_head('TYPES', '募集する出店のかたち', hid='types-h'),
            h3=sec_head('FEE', '出店料', hid='fee-h'),
            fees=fees(['booth', 'car', 'exhibit'], notes='booth'),
@@ -648,7 +658,7 @@ PAGES['join.html'] = (head('join.html', '出店・出演の申込み・料金｜
       </div>
       <div class="desk">
         <h3>正式な申込み <span class="badge soon">%(lbl)s</span></h3>
-        <p>申込受付は<b>2026年11月29日（日）12:00〜12月27日（日）23:59</b>です。出店・出演のご案内をお読みのうえ、専用申込フォームからお申し込みください。</p>
+        <p>申込受付は<b>2026年11月29日（日）12:00〜12月27日（日）23:59</b>です。%(guide_a)sをお読みのうえ、専用申込フォームからお申し込みください。</p>
         %(ph_5)s
       </div>
     </div>
@@ -692,7 +702,7 @@ PAGES['join.html'] = (head('join.html', '出店・出演の申込み・料金｜
 </section>
 </main>
 %(next)s
-''' % dict(ph_5=JOIN_APPLY, lbl=LBL_APPLY, lbl_s=LBL_SCHED, sched_d=SCHED_D, privacy_note=PRIVACY_NOTE, h=sec_head('JOIN', '出店・出演の申込み・料金', '出店・出演・展示・企画運営を考えている方への案内です。来場に申込みは必要ありません。', tag='h1', hid='page-h'),
+''' % dict(ph_5=JOIN_APPLY, guide_a=GUIDE_A, lbl=LBL_APPLY, lbl_s=LBL_SCHED, sched_d=SCHED_D, privacy_note=PRIVACY_NOTE, h=sec_head('JOIN', '出店・出演の申込み・料金', '出店・出演・展示・企画運営を考えている方への案内です。来場に申込みは必要ありません。', tag='h1', hid='page-h'),
            h2=sec_head('FLOW', '申込みから出店・出演の確定まで', hid='flow-h'),
            h3=sec_head('SCHEDULE', '募集の日程', hid='sched-h'),
            h4=sec_head('FEE', '出店料・出演料', hid='fees-h'),
@@ -786,7 +796,7 @@ PAGES['contact.html'] = (head('contact.html', 'お問い合わせ・協力｜%s'
     <div class="cts">
       <div class="ct"><span class="k">主催</span><span class="v">%(org)s</span></div>
       <div class="ct"><span class="k">代表</span><span class="v">日髙聖一朗</span></div>
-      <div class="ct wide"><span class="k">お問い合わせ（メール）</span><span class="v"><a href="mailto:%(mail)s">%(mail)s</a></span><span class="d">出店・出演に関するご相談も、こちらへお寄せください。</span></div>
+      <div class="ct wide"><span class="k">お問い合わせ（メール）</span><span class="v"><a href="mailto:%(mail)s">%(mail)s</a></span><span class="d">出店・出演に関するご相談も、こちらへお寄せください。申込みは<a class="txtlink" href="join.html">申込みのページ</a>から。</span></div>
       <div class="ct wide"><span class="k">公式Instagram</span><span class="v"><a href="%(ig)s" target="_blank" rel="noopener">%(ig_name)s</a></span><span class="d">公式InstagramのDMでもご相談いただけます。</span></div>
     </div>
   </div>
