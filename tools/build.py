@@ -12,7 +12,7 @@ IG = 'https://www.instagram.com/chocotcha_festa/'
 IG_NAME = '@chocotcha_festa'
 GA_ID = 'G-MVPER0MPET'  # Google アナリティクス（GA4）の測定ID。空なら出力しない
 UPD_ISO, UPD_JA, UPD_DOT = '2026-11-30', '2026年11月30日', '2026.11.30'
-VER = '20261130b'
+VER = '20261130c'
 # ---- 切り替えスイッチ（代表の「現行HPの修正案」2026-11-27 の B・C 項目）----
 RECEPTION_OPEN = True    # 11/29 12:00 に True。申込みの表示を「受付中」に切り替える（B-1・B-3）
 GUIDE_LIVE = True        # 「出店・出演のご案内」（guide.html）の確定版が承認されたら True。False の間は生成しない
@@ -286,6 +286,11 @@ if COOKING_BATTLE:
             % (_logo, ('<div class="acts">%s</div>' % _links) if _links else '')) if (_logo or _links) else ''
     COOKING_LI = ('\n          <li><span class="badge tbd">検討中</span><div><b>料理対決</b><span class="d">学生団体「よりみち！Yamaguch!」と共同で、ステージでの料理対決を検討しています。内容・時間は決まり次第お知らせします。</span>%s</div></li>' % _box)
 
+STAGE_PLAN = ('<ul class="list">\n'
+              '          <li><span class="badge prep">準備中</span><div><b>学生や地域の団体による演奏・ダンス</b><span class="d">出演団体を募集中です</span></div></li>\n'
+              '          <li><span class="badge tbd">検討中</span><div><b>カラオケ大会などの参加型ステージ</b><span class="d">内容は決まり次第お知らせします</span></div></li>%s\n'
+              '        </ul>' % COOKING_LI)
+
 PAGES = {}
 
 # =====================================================================
@@ -483,10 +488,7 @@ PAGES['enjoy.html'] = (head('enjoy.html', '当日の楽しみ方（チョコ・�
       </div>
       <div class="card">
         <h3>ステージで予定していること</h3>
-        <ul class="list">
-          <li><span class="badge prep">準備中</span><div><b>学生や地域の団体による演奏・ダンス</b><span class="d">出演団体を募集する予定です</span></div></li>
-          <li><span class="badge tbd">検討中</span><div><b>カラオケ大会などの参加型ステージ</b><span class="d">内容は決まり次第お知らせします</span></div></li>%(cooking)s
-        </ul>
+        %(stage_plan)s
         %(ph_perf)s
       </div>
     </div>
@@ -525,7 +527,7 @@ PAGES['enjoy.html'] = (head('enjoy.html', '当日の楽しみ方（チョコ・�
 ''' % dict(h=sec_head('ENJOY', '当日の楽しみ方', 'こんな楽しみ方を準備しています。内容・出店者・時間は、決まり次第このページでお知らせします。', tag='h1', hid='page-h'),
            h_stage=sec_head('STAGE', 'ステージの予定', hid='stage-h'),
            ph_tt=ph('タイムテーブル','出演団体と時間が決まり次第、ここに掲載します。'),
-           ph_perf=ph('出演団体の紹介','決まり次第、ここに掲載します。'), ways_note=WAYS_NOTE, cooking=COOKING_LI,
+           ph_perf=ph('出演団体の紹介','決まり次第、ここに掲載します。'), ways_note=WAYS_NOTE, stage_plan=STAGE_PLAN,
            h_shops=sec_head('SHOPS', '出店者の紹介', hid='shops-h'),
            ph_shops=ph('出店者の紹介','決まり次第、ここに掲載します。'),
            h2=sec_head('EVENT', 'BINGOとチョコまき', hid='bingo-h'),
@@ -552,7 +554,12 @@ PAGES['timetable.html'] = (head('timetable.html', 'ステージ・出演（出�
         <p>第2ステージは、申込状況を見て設置を判断します。設置する場合も出演料は無料です。利用施設・設備は決まり次第ご案内します。</p>
       </div>
     </div>
-    <p class="note-box" style="margin-top:22px">当日のステージの予定と出演団体の紹介は、<a class="txtlink" href="enjoy.html#stage">当日の楽しみ方</a>のページでご案内します。</p>
+    <div class="card" style="margin-top:22px">
+      <h3>ステージで予定していること</h3>
+      <p class="lead-p" style="margin-bottom:6px">出演団体の発表のほかに、こんな企画を予定・検討しています。</p>
+      %(stage_plan)s
+    </div>
+    <p class="note-box" style="margin-top:22px">当日のタイムテーブルと出演団体の紹介は、<a class="txtlink" href="enjoy.html#stage">当日の楽しみ方</a>のページでご案内します。</p>
   </div>
 </section>
 
@@ -570,7 +577,7 @@ PAGES['timetable.html'] = (head('timetable.html', 'ステージ・出演（出�
 </section>
 </main>
 %(next)s
-''' % dict(lbl=LBL_APPLY, guide_sent=GUIDE_SENT, h=sec_head('STAGE', 'ステージ・出演', '出演したい方への案内です。くわしい条件は、出店・出演のご案内でご確認ください。', tag='h1', hid='page-h'),
+''' % dict(lbl=LBL_APPLY, guide_sent=GUIDE_SENT, stage_plan=STAGE_PLAN, h=sec_head('STAGE', 'ステージ・出演', '出演したい方への案内です。くわしい条件は、出店・出演のご案内でご確認ください。', tag='h1', hid='page-h'),
            h2=sec_head('FEE', '出演料', hid='fee-h'),
            fees=fees(['stage', 'plan'], notes='stage'),
            next=nextstep([('join.html', '相談・申込み・料金', '出店・出演の申込み・料金'), (mailto('ステージ出演の相談'), 'メールで相談', MAIL), ('booth.html', 'ブースを出したい方', 'ブース・出店')])))
