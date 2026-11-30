@@ -20,6 +20,7 @@ FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeoKCf1WsS80DhqPQrw630odjKO
 PRIVACY_APPLY = True     # 申込みでお預かりした情報の取扱い（ご案内 4-4 と同じ文）を個人情報の欄に載せる（B-2）
 COOKING_BATTLE = False   # 料理対決（よりみち！Yamaguch! と共同）を「検討中」で載せる。団体名の掲載了承後に True（C-1）
 COOKING_LOGO = ''        # よりみち！Yamaguch! のロゴ（例: partners/yorimichi-logo.png）。団体から使用許諾つきで受け取ったファイルだけ置く。空なら文字だけ
+COOKING_SNS = ''         # よりみち！Yamaguch! の公式SNSのURL（例: https://www.instagram.com/xxxx/）。空ならリンクを出さない
 LBL_APPLY = '受付中' if RECEPTION_OPEN else '11月29日 受付開始'
 LBL_SCHED = '受付中' if RECEPTION_OPEN else '募集予定'
 # ご案内と申込フォームの案内文（受付前・受付中で変わる）
@@ -278,7 +279,8 @@ PRIVACY_NOTE = ('申込みでお預かりした情報は、実行委員だけが
 PRIVACY_LEAD = ('申込み・お問い合わせの情報は、内容確認、連絡、当日の運営に使用します。' )
 WAYS_NOTE = 'カラオケ大会や料理対決などのステージ企画も検討中です。' if COOKING_BATTLE else 'カラオケ大会などの参加型ステージも検討中です。'
 COOKING_LI = ('\n          <li><span class="badge tbd">検討中</span><div><b>料理対決</b><span class="d">学生団体「よりみち！Yamaguch!」と共同で、ステージでの料理対決を検討しています。内容・時間は決まり次第お知らせします。</span>%s</div></li>'
-              % ('<img class="co-logo" src="%s" alt="よりみち！Yamaguch! のロゴ" width="120" height="120" loading="lazy">' % COOKING_LOGO if COOKING_LOGO else '')
+              % (('<img class="co-logo" src="%s" alt="よりみち！Yamaguch! のロゴ" width="120" height="120" loading="lazy">' % COOKING_LOGO if COOKING_LOGO else '')
+                 + ('<a class="txtlink co-sns" href="%s" target="_blank" rel="noopener">よりみち！Yamaguch! の公式%s（外部サイト）</a>' % (COOKING_SNS, 'Instagram' if 'instagram.com' in COOKING_SNS else 'X' if ('x.com' in COOKING_SNS or 'twitter.com' in COOKING_SNS) else 'SNS') if COOKING_SNS else ''))
               if COOKING_BATTLE else '')
 
 PAGES = {}

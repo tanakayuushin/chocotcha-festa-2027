@@ -626,3 +626,4 @@ h1,h2,h3{text-wrap:balance}
 
 /* 主催企画の一覧に置く共同団体のロゴ（許諾を得たものだけ） */
 .list .co-logo{display:block;margin-top:8px;width:120px;height:auto;max-width:40%}
+.list .co-sns{display:inline-block;margin-top:8px;font-size:14px}
