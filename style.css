@@ -623,3 +623,21 @@ h1,h2,h3{text-wrap:balance}
 
 /* ABOUT のリボン飾り（.bow）が 861〜1024px 幅で右に6pxはみ出して横スクロールが出ていたため、区画の横方向だけで切る */
 .about{overflow-x:clip}
+
+/* 主催企画の一覧に置く共同団体のロゴ（許諾を得たものだけ） */
+.list .co-box{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;background:var(--cream);border:1.5px solid var(--line2);border-radius:16px}
+.list .co-logo{flex:0 0 auto;width:84px;height:84px;border-radius:50%;background:#fff;border:1.5px solid var(--line2);object-fit:cover}
+.list .co-tx{min-width:0}
+.list .co-name{display:block;font-weight:900;color:var(--choco);font-size:14.5px;margin-bottom:8px}
+.list .co-box .acts{display:flex;flex-wrap:wrap;gap:8px}
+.list .co-box .btn.sm{min-height:38px;padding:7px 14px;font-size:13.5px}
+.list li>div{min-width:0}
+@media (max-width:640px){
+  /* 札の列の下まで広げて（margin-left で引き戻す）、1行目に団体名、2行目にロゴとボタンを縦に */
+  .list .co-box{display:grid;grid-template-columns:64px 1fr;gap:8px 12px;padding:12px;margin-left:-76px}
+  .list .co-logo{width:64px;height:64px;grid-row:2}
+  .list .co-tx{display:contents}
+  .list .co-name{grid-column:1/-1;margin:0;font-size:14px}
+  .list .co-box .acts{grid-row:2;flex-direction:column;gap:8px;align-self:center}
+  .list .co-box .btn.sm{width:100%}
+}
