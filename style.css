@@ -626,7 +626,7 @@ h1,h2,h3{text-wrap:balance}
 
 /* 主催企画の一覧に置く共同団体のロゴ（許諾を得たものだけ） */
 .list .co-box{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;background:var(--cream);border:1.5px solid var(--line2);border-radius:16px}
-.list .co-logo{flex:0 0 auto;width:84px;height:84px;border-radius:50%;background:#fff;border:1.5px solid var(--line2);object-fit:cover}
+.list .co-logo{flex:0 0 auto;width:96px;height:96px;border-radius:50%;background:#fff;border:1.5px solid var(--line2);object-fit:cover}
 .list .co-tx{min-width:0}
 .list .co-name{display:block;font-weight:900;color:var(--choco);font-size:14.5px;margin-bottom:8px}
 .list .co-box .acts{display:flex;flex-wrap:wrap;gap:8px}
