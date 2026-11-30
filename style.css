@@ -633,10 +633,11 @@ h1,h2,h3{text-wrap:balance}
 .list .co-box .btn.sm{min-height:38px;padding:7px 14px;font-size:13.5px}
 .list li>div{min-width:0}
 @media (max-width:640px){
-  .list .co-box{display:grid;grid-template-columns:64px 1fr;gap:10px 12px;padding:12px}
-  .list .co-logo{width:64px;height:64px}
+  /* 札の列の下まで広げて（margin-left で引き戻す）、1行目に団体名、2行目にロゴとボタンを縦に */
+  .list .co-box{display:grid;grid-template-columns:64px 1fr;gap:8px 12px;padding:12px;margin-left:-76px}
+  .list .co-logo{width:64px;height:64px;grid-row:2}
   .list .co-tx{display:contents}
-  .list .co-name{align-self:center;margin:0}
-  .list .co-box .acts{grid-column:1/-1}
-  .list .co-box .btn.sm{flex:1 1 auto}
+  .list .co-name{grid-column:1/-1;margin:0;font-size:14px}
+  .list .co-box .acts{grid-row:2;flex-direction:column;gap:8px;align-self:center}
+  .list .co-box .btn.sm{width:100%}
 }
