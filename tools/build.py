@@ -11,8 +11,8 @@ MAIL = 'chocotcha.festa@gmail.com'
 IG = 'https://www.instagram.com/chocotcha_festa/'
 IG_NAME = '@chocotcha_festa'
 GA_ID = 'G-MVPER0MPET'  # Google アナリティクス（GA4）の測定ID。空なら出力しない
-UPD_ISO, UPD_JA, UPD_DOT = '2026-11-30', '2026年11月30日', '2026.11.30'
-VER = '20261130e'
+UPD_ISO, UPD_JA, UPD_DOT = '2026-12-01', '2026年12月1日', '2026.12.01'
+VER = '20261201a'
 # ---- 切り替えスイッチ（代表の「現行HPの修正案」2026-11-27 の B・C 項目）----
 RECEPTION_OPEN = True    # 11/29 12:00 に True。申込みの表示を「受付中」に切り替える（B-1・B-3）
 GUIDE_LIVE = True        # 「出店・出演のご案内」（guide.html）の確定版が承認されたら True。False の間は生成しない
@@ -233,6 +233,8 @@ FEES = {
  'stage':  ('ステージ出演料', '無料', '', '第2ステージを設置する場合も無料'),
  'exhibit': ('非販売展示', '無料', '', ''),
  'plan':    ('主催企画の運営', '無料', '', ''),
+ 'consign': ('委託販売のみ', '無料', '', '店舗・会場への出店なし。受託する団体への手数料あり（割合は受託する団体と相談）'),
+ 'entrust': ('受託販売のみ', '無料', '', '団体・ほかの店舗の商品を預かってブースで売る。1団体1区画'),
 }
 FEE_NOTES = {
  'car':     'キッチンカーの出店料は、参加可の通知の後、2027年1月15日（金）までに実行委員会が指定する口座へお振り込みください（振込手数料は団体の負担）。',
@@ -597,7 +599,8 @@ PAGES['booth.html'] = (head('booth.html', 'ブース・出店（出店募集）�
     <div class="card" style="max-width:860px;margin:0 auto">
       <h2 class="sub-head">出店のかたち <span class="badge new">%(lbl_s)s</span></h2>
       <p class="lead-p">学生団体やお店の出店を募集します。山口県外のお店も歓迎します。店舗単独の出店も可能です。学生が主体となる売場では、商品の仕入れや委託販売先の相談も受け付けます。</p>
-      <p class="lead-p">出店せずに、商品の委託販売だけを希望する店舗も申し込めます。相手の団体探しは実行委員会が手伝います（成立はお約束できません）。</p>
+      <p class="lead-p">出店せずに、商品の委託販売だけを希望する店舗も申し込めます。参加料は無料です（受託する団体への手数料があります。割合は受託する団体と相談して決めます）。責任者が会場に来る必要はありませんが、開催時間中（2月14日（日）10:00〜20:00）はすぐ連絡が取れるようにしてください。</p>
+      <p class="lead-p">相手の団体は、実行委員会がマッチングします（成立はお約束できません）。自団体の商品は出さず、ほかの店舗・団体の商品を預かって売る（受託販売だけの）出店もできます。出店料は無料です。</p>
       <p class="lead-p">各団体が考える「バレンタインやチョコの楽しみ方」を、商品・飾りつけ・体験などで教えてください。</p>
     </div>
   </div>
@@ -608,7 +611,7 @@ PAGES['booth.html'] = (head('booth.html', 'ブース・出店（出店募集）�
     %(h2)s
     <ul class="pieces">
       <li class="piece"><span class="n" aria-hidden="true">01</span><span class="t">調理を伴う飲食販売</span><p>会場で調理して提供する飲食の販売です。</p></li>
-      <li class="piece"><span class="n" aria-hidden="true">02</span><span class="t">会場で調理しない飲食販売</span><p>既存の個包装菓子を仕入れる、店舗の商品を預かって販売するなど。</p></li>
+      <li class="piece"><span class="n" aria-hidden="true">02</span><span class="t">会場で調理しない飲食販売</span><p>既存の個包装菓子を仕入れる、店舗の商品を預かって販売するなど。預かる商品と受け取り方法は、マッチング後に実行委員会からご案内します（申込みの時点で品目を決めておく必要はありません）。</p></li>
       <li class="piece"><span class="n" aria-hidden="true">03</span><span class="t">物販</span><p>食品以外の商品の販売です。</p></li>
       <li class="piece"><span class="n" aria-hidden="true">04</span><span class="t">体験</span><p>同じブースで食品（包装済みのお菓子を含む）を売る・配る場合は、食品を扱う区画として申し込んでください。</p></li>
       <li class="piece"><span class="n" aria-hidden="true">05</span><span class="t">非販売展示</span><p>販売を行わない展示です。</p></li>
@@ -638,7 +641,7 @@ PAGES['booth.html'] = (head('booth.html', 'ブース・出店（出店募集）�
 ''' % dict(lbl=LBL_APPLY, lbl_s=LBL_SCHED, guide_sent=GUIDE_SENT, h=sec_head('BOOTH', 'ブース・出店', '出店したい方への案内です。募集する出店のかたちと出店料をご案内します。くわしい条件は、%sでご確認ください。' % GUIDE_A, tag='h1', hid='page-h'),
            h2=sec_head('TYPES', '募集する出店のかたち', hid='types-h'),
            h3=sec_head('FEE', '出店料', hid='fee-h'),
-           fees=fees(['booth', 'car', 'exhibit'], notes='booth'),
+           fees=fees(['booth', 'car', 'exhibit', 'consign', 'entrust'], notes='booth'),
            next=nextstep([('join.html', '相談・申込み・料金', '出店・出演の申込み・料金'), (mailto('出店の相談'), 'メールで相談', MAIL), ('timetable.html#perform', 'ステージに出たい方', 'ステージ・出演')])))
 
 # =====================================================================
@@ -707,7 +710,7 @@ PAGES['join.html'] = (head('join.html', '出店・出演の申込み・料金｜
            h3=sec_head('SCHEDULE', '募集の日程', hid='sched-h'),
            h4=sec_head('FEE', '出店料・出演料', hid='fees-h'),
            m_consult=mailto('出店・出演の相談'), ig=IG,
-           fees=fees(['booth', 'car', 'exhibit', 'stage', 'plan']),
+           fees=fees(['booth', 'car', 'exhibit', 'stage', 'plan', 'consign', 'entrust']),
            i_shop=ICON['shop'], i_stage=ICON['stage'], i_help=ICON['help'],
            next=nextstep([('booth.html', '出店のかたちと出店料', 'ブース・出店'), ('timetable.html#perform', '出演時間と出演料', 'ステージ・出演'), ('contact.html', '主催と窓口', 'お問い合わせ・協力')])))
 
