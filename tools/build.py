@@ -12,7 +12,7 @@ IG = 'https://www.instagram.com/chocotcha_festa/'
 IG_NAME = '@chocotcha_festa'
 GA_ID = 'G-MVPER0MPET'  # Google アナリティクス（GA4）の測定ID。空なら出力しない
 UPD_ISO, UPD_JA, UPD_DOT = '2026-12-01', '2026年12月1日', '2026.12.01'
-VER = '20261201a'
+VER = '20261207a'
 # ---- 切り替えスイッチ（代表の「現行HPの修正案」2026-11-27 の B・C 項目）----
 RECEPTION_OPEN = True    # 11/29 12:00 に True。申込みの表示を「受付中」に切り替える（B-1・B-3）
 GUIDE_LIVE = True        # 「出店・出演のご案内」（guide.html）の確定版が承認されたら True。False の間は生成しない
@@ -21,6 +21,12 @@ PRIVACY_APPLY = True     # 申込みでお預かりした情報の取扱い（�
 COOKING_BATTLE = True    # 料理対決（よりみち！Yamaguch! と共同）を「検討中」で載せる。団体名の掲載了承後に True（C-1）
 COOKING_LOGO = 'partners/yorimichi-logo.webp'  # よりみち！Yamaguch! のロゴ（例: partners/yorimichi-logo.png）。団体から使用許諾つきで受け取ったファイルだけ置く。空なら文字だけ
 COOKING_LINKS = [('公式Instagram', 'https://www.instagram.com/yorimichi_yamaguchi/'), ('ホームページ', 'https://yorimichi-yamaguchi.my.canva.site/')]  # よりみち！Yamaguch! の公式リンク（オーナー提供 2026-11-30）。空なら出さない
+COHOST_LIVE = False      # 湯田温泉こんこんパークとの共催を載せる（ほぼ確定 2026-12-07。正式決定後にオーナーの「公開して」で True）
+COHOST = {'name': '湯田温泉こんこんパーク', 'url': 'https://konkon-park.com/', 'status': '予定'}  # 正式決定後は status を '' に
+CO = COHOST if COHOST_LIVE else None
+CO_BADGE = (' <span class="badge plan">%s</span>' % CO['status']) if (CO and CO['status']) else ''
+# 会場の言い方（共催が決まれば「計画中」をやめて会場名で呼ぶ）
+VENUE_SHORT = '湯田温泉こんこんパーク' if CO else 'こんこんパークを中心に計画中'
 LBL_APPLY = '受付中' if RECEPTION_OPEN else '11月29日 受付開始'
 LBL_SCHED = '受付中' if RECEPTION_OPEN else '募集予定'
 GUIDE_A = '<a class="txtlink" href="guide.html">出店・出演のご案内</a>' if GUIDE_LIVE else '出店・出演のご案内'  # 本文中の資料名（公開後はリンク）
@@ -135,7 +141,7 @@ def footer():
       <a href="index.html">トップ</a><a href="enjoy.html">楽しみ方</a><a href="booth.html">ブース・出店</a><a href="timetable.html">ステージ・出演</a>
       <a href="join.html">出店・出演の申込み</a><a href="access.html">アクセス</a><a href="faq.html">FAQ</a><a href="contact.html">お問い合わせ・協力</a>
     </nav>
-    <p class="ftd">山口市・湯田温泉のこんこんパークを中心に、2027年2月14日（日）に開催予定のバレンタインのチョコレートイベントです。入場無料・出入り自由。</p>
+    <p class="ftd">%s、2027年2月14日（日）に開催予定のバレンタインのチョコレートイベントです。入場無料・出入り自由。</p>
     <div class="cp"><span>© %s</span><span>掲載内容は予定を含みます ・ 最終更新 %s ・ <a href="contact.html#privacy">個人情報について</a></span></div>
   </div>
 </footer>
@@ -149,7 +155,7 @@ def footer():
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "87a834849f22472088c174af808520de"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
-''' % (NAME, ORG, UPD_JA, VER)
+''' % (NAME, ('山口市・湯田温泉こんこんパークで' if CO else '山口市・湯田温泉のこんこんパークを中心に'), ORG, UPD_JA, VER)
 
 def nextstep(items, title='次に見る'):
     cards = '\n'.join('      <a href="%s"><small>%s</small><b>%s</b></a>' % i for i in items)
@@ -172,17 +178,17 @@ def sec_head(en, title, lead=None, tag='h2', hid=None):
 # tier: venue=会場協力 / special=特別協賛 / sponsor=協賛 / coop=協力 / backing=後援
 # =====================================================================
 # 並び順は慣例（主催→共催→協賛→協力→後援）に合わせる。会場は「協力」の軸なので協賛のあと
-TIERS = [('special', '特別協賛'), ('sponsor', '協賛'), ('venue', '会場協力'), ('coop', '協力'), ('backing', '後援')]
+TIERS = [('cohost', '共催'), ('special', '特別協賛'), ('sponsor', '協賛'), ('venue', '会場協力'), ('coop', '協力'), ('backing', '後援')]
 # サイトでのご紹介のしかた（主催が自分で決められる範囲だけ。金額や当日の特典は要項確定後）
-TIER_SHOW = {'venue': 'ロゴと紹介文、リンク', 'special': '大きなロゴと紹介文、リンク', 'sponsor': 'ロゴとリンク（ロゴが無い場合は名称）', 'coop': '名称とリンク', 'backing': '名称'}
+TIER_SHOW = {'cohost': 'ロゴと紹介文、リンク（主催と並べて表記）', 'venue': 'ロゴと紹介文、リンク', 'special': '大きなロゴと紹介文、リンク', 'sponsor': 'ロゴとリンク（ロゴが無い場合は名称）', 'coop': '名称とリンク', 'backing': '名称'}
 SUPPORTERS_LIVE = False  # こんこんパークの文書による承諾が出るまで公開しない（True にすると全ページの帯とお問い合わせページの一覧が出る）
 SUPPORTERS = [
     # ロゴ・写真は先方の文書による許諾が出てから、ファイルを partners/ に置いて指定する（例: partners/konkon-logo.svg, partners/konkon-hiroba.jpg）。
     # 全ページ下部の帯にはロゴ（無ければ名称）だけが出る。写真と紹介文はお問い合わせページの詳しい一覧だけで使う。
     # 公式サイトのサイトポリシーでは、文字・写真・イラストの転載に事前の文書による許諾が必要。許諾前に素材をコミットしない（公開リポジトリのため）。
-    {'tier': 'venue', 'name': '湯田温泉こんこんパーク', 'url': 'https://konkon-park.com/',
+    {'tier': 'cohost' if COHOST_LIVE else 'venue', 'name': '湯田温泉こんこんパーク', 'url': 'https://konkon-park.com/',
      'desc': '湯田温泉の温浴・交流施設。大屋根の屋内広場「こんこん広場」や芝生広場を中心に、会場としての利用を計画しています。',
-     'badge': ('plan', '計画中'), 'logo': None, 'photo': None, 'photo_alt': 'こんこん広場', 'credit': '写真提供：湯田温泉こんこんパーク'},
+     'badge': ('plan', '予定') if COHOST_LIVE else ('plan', '計画中'), 'logo': None, 'photo': None, 'photo_alt': 'こんこん広場', 'credit': '写真提供：湯田温泉こんこんパーク'},
 ]
 def _initial(name):
     return '<span class="sup-ini" aria-hidden="true">%s</span>' % name.replace('湯田温泉 ', '').strip()[:1]
@@ -216,13 +222,13 @@ def supporters_html():
                 else:
                     left, small = '<span class="sup-logo">%s</span>' % logo, ''
                 body = '%s<span class="sup-body">%s<span class="sup-tier">%s%s</span><span class="sup-name">%s</span>%s<span class="more">公式サイトを見る →</span></span>' % (left, small, label, badge, x['name'], desc)
-                cards.append(('<li><a class="sup-feature" href="%s" target="_blank" rel="%s">%s</a></li>' % (x['url'], 'noopener' if key == 'venue' else 'sponsored noopener', body)) if x.get('url') else ('<li><div class="sup-feature flat">%s</div></li>' % body.replace('<span class="more">公式サイトを見る →</span>', '')))
+                cards.append(('<li><a class="sup-feature" href="%s" target="_blank" rel="%s">%s</a></li>' % (x['url'], 'noopener' if key in ('venue', 'cohost') else 'sponsored noopener', body)) if x.get('url') else ('<li><div class="sup-feature flat">%s</div></li>' % body.replace('<span class="more">公式サイトを見る →</span>', '')))
         out.append('<div class="sup-group"><h3 class="sup-h">%s</h3><ul class="%s">%s</ul></div>' % (label, 'sup-wall' if wall else 'sup-list', ''.join(cards)))
     out.append('<p class="sup-note">順不同・敬称略で掲載しています。承諾をいただいた皆さまから順にご紹介します。ロゴ・写真は各社・各施設の許諾のもと掲載し、無断での転載・改変はできません。</p>')
     return '<div class="supporters">%s</div>' % ''.join(out)
 def tiers_html():
     """ご協力のかたちと、このサイトでの紹介のしかた"""
-    rows = ''.join('<li><b>%s</b><span>%s</span></li>' % (label, TIER_SHOW[key]) for key, label in TIERS if key != 'venue')
+    rows = ''.join('<li><b>%s</b><span>%s</span></li>' % (label, TIER_SHOW[key]) for key, label in TIERS if key not in ('venue', 'cohost'))
     return '<div class="sup-tiers"><h3 class="sub-head">ご協力のかたちと、このサイトでのご紹介</h3><ul>%s</ul><p class="sup-note">ご紹介の方法は上を基本に、ご相談のうえで決めます。協賛の条件は、決まり次第ご案内します。</p></div>' % rows
 
 
@@ -293,6 +299,21 @@ STAGE_PLAN = ('<ul class="list">\n'
               '          <li><span class="badge prep">準備中</span><div><b>学生や地域の団体による演奏・ダンス</b><span class="d">出演団体を募集中です</span></div></li>\n'
               '          <li><span class="badge tbd">検討中</span><div><b>カラオケ大会などの参加型ステージ</b><span class="d">内容は決まり次第お知らせします</span></div></li>%s\n'
               '        </ul>' % COOKING_LI)
+# ---- 共催（こんこんパーク）の部品 ----
+if CO:
+    _co_name = CO['name']
+    COHOST_FACT = '<small>共催：%s%s</small>' % (_co_name, ('（%s）' % CO['status']) if CO['status'] else '')
+    COHOST_K = '・共催'
+    COHOST_DL = '\n        <dt>共催</dt><dd>%s%s</dd>' % (_co_name, CO_BADGE)
+    COHOST_CT = '\n      <div class="ct"><span class="k">共催</span><span class="v">%s%s</span></div>' % (_co_name, CO_BADGE)
+    VENUE_DT, VENUE_DD = '会場', _co_name + CO_BADGE
+    VENUE_BADGE = ('<span class="badge plan">%s</span>' % CO['status']) if CO['status'] else ''
+    VENUE_SENT = '湯田温泉こんこんパークとの共催で開催を予定しています。'
+    NEWS_COHOST = ('      <li><time datetime="%s">%s</time><span class="badge new">共催</span><p>湯田温泉こんこんパークとの共催で開催する予定になりました。会場は湯田温泉こんこんパーク（山口市湯田温泉5-2-15）です。会場内の案内図・アクセスは、確認ができた情報から順次お知らせします。</p></li>\n' % (UPD_ISO, UPD_DOT))
+else:
+    COHOST_FACT = COHOST_K = COHOST_DL = COHOST_CT = NEWS_COHOST = ''
+    VENUE_DT, VENUE_DD, VENUE_BADGE = '予定会場', '湯田温泉こんこんパークを中心に計画中', '<span class="badge plan">計画中</span>'
+    VENUE_SENT = 'こんこんパークを中心に開催を計画しています。'
 
 PAGES = {}
 
@@ -316,11 +337,11 @@ jsonld = {
  'image': [BASE + 'ogp.png'], 'url': BASE,
  'location': {'@type': 'Place', 'name': '湯田温泉こんこんパーク',
               'address': {'@type': 'PostalAddress', 'streetAddress': '湯田温泉5-2-15', 'addressLocality': '山口市', 'addressRegion': '山口県', 'addressCountry': 'JP'}},
- 'organizer': {'@type': 'Organization', 'name': ORG, 'email': MAIL, 'url': BASE, 'sameAs': [IG]},
+ 'organizer': ([{'@type': 'Organization', 'name': ORG, 'email': MAIL, 'url': BASE, 'sameAs': [IG]}, {'@type': 'Organization', 'name': CO['name'], 'url': CO['url']}] if CO else {'@type': 'Organization', 'name': ORG, 'email': MAIL, 'url': BASE, 'sameAs': [IG]}),
  **({'sponsor': [{'@type': 'Organization', 'name': x['name'], 'url': x['url']} for x in SUPPORTERS if x['tier'] in ('special','sponsor')]} if any(x['tier'] in ('special','sponsor') for x in SUPPORTERS) else {}),
 }]}
 idx_desc = '山口市・湯田温泉のこんこんパークで2027年2月14日（日）に開催予定のバレンタインのチョコ・スイーツイベント「%s」公式サイト。10:00〜20:00、入場無料・出入り自由。来場・出店・出演・協力の案内。' % NAME
-RIBBON = ['2027.2.14 SUN 開催予定', 'こんこんパークを中心に計画中', '入場無料・出入り自由', 'バレンタインって、こんなに楽しい。', '十人十色のバレンタイン', ('出店・出演の申込み 受付中（12/27 23:59まで）' if RECEPTION_OPEN else '出店・出演の申込み 11/29 12:00 受付開始')]
+RIBBON = ['2027.2.14 SUN 開催予定', ('会場 湯田温泉こんこんパーク' + ('（%s）' % CO['status'] if CO['status'] else '')) if CO else 'こんこんパークを中心に計画中', '入場無料・出入り自由', 'バレンタインって、こんなに楽しい。', '十人十色のバレンタイン', ('出店・出演の申込み 受付中（12/27 23:59まで）' if RECEPTION_OPEN else '出店・出演の申込み 11/29 12:00 受付開始')]
 ribbon = ''.join('<span>%s</span>' % s for s in RIBBON)
 
 PAGES['index.html'] = (head('index.html', '%s｜山口市・湯田温泉のバレンタイン チョコイベント' % NAME, idx_desc,
@@ -343,7 +364,7 @@ PAGES['index.html'] = (head('index.html', '%s｜山口市・湯田温泉のバ�
           <div class="stub"><span class="lbl">開催予定</span><span class="free">入場無料</span></div>
           <div class="tbody">
             <div class="date"><span class="big">2.14</span><span class="dow">SUN<small>2027年・日曜日</small></span></div>
-            <p class="meta">2027年2月14日（日）<b>10:00〜20:00</b><br>こんこんパークを中心に計画中<span style="white-space:nowrap">（山口市湯田温泉）</span><br>入場無料・出入り自由</p>
+            <p class="meta">2027年2月14日（日）<b>10:00〜20:00</b><br>%(venue_short)s<span style="white-space:nowrap">（山口市湯田温泉）</span><br>入場無料・出入り自由</p>
           </div>
         </div>
       </div>
@@ -376,9 +397,9 @@ PAGES['index.html'] = (head('index.html', '%s｜山口市・湯田温泉のバ�
     <h2 class="sr" id="facts-h">イベント概要</h2>
     <ul>
       <li><span class="k">日時 <span class="badge plan">予定</span></span><span class="v">2027年2月14日（日）<small>10:00〜20:00</small></span></li>
-      <li><span class="k">会場 <span class="badge plan">計画中</span></span><span class="v">こんこんパークを中心に計画中<small>山口市湯田温泉5-2-15</small></span></li>
+      <li><span class="k">会場 %(venue_badge)s</span><span class="v">%(venue_short)s<small>山口市湯田温泉5-2-15</small></span></li>
       <li><span class="k">入場</span><span class="v">無料・出入り自由<small>商品・有料体験には別途料金がかかります</small></span></li>
-      <li><span class="k">主催</span><span class="v">%(org)s</span></li>
+      <li><span class="k">主催%(cohost_k)s</span><span class="v"><span class="nw">やまぐちチョコっちゃフェスタ</span><span class="nw">実行委員会</span>%(cohost_fact)s</span></li>
     </ul>
     <p class="fnote">会場範囲・会場内の案内図・アクセスは、確認ができた情報から順次お知らせします。</p>
   </div>
@@ -422,7 +443,7 @@ PAGES['index.html'] = (head('index.html', '%s｜山口市・湯田温泉のバ�
   <div class="in">
     %(news_head)s
     <ul class="news">
-%(news_open)s      <li><time datetime="%(upd_iso)s">%(upd_dot)s</time><span class="badge plan">更新</span><p>出店・出演の確定までの流れと日程を更新しました。合意のご返信の期限は、第1回が12月23日（水）、第2回が2027年1月9日（土）です。出店・出演の条件は<a class="txtlink" href="guide.html">「出店・出演のご案内」</a>にまとめました。11月24日のお知らせの「参加規約」は、この資料に含まれます。</p></li>
+%(news_cohost)s%(news_open)s      <li><time datetime="2026-11-29">2026.11.29</time><span class="badge plan">更新</span><p>出店・出演の確定までの流れと日程を更新しました。合意のご返信の期限は、第1回が12月23日（水）、第2回が2027年1月9日（土）です。出店・出演の条件は<a class="txtlink" href="guide.html">「出店・出演のご案内」</a>にまとめました。11月24日のお知らせの「参加規約」は、この資料に含まれます。</p></li>
       <li><time datetime="2026-11-24">2026.11.24</time><span class="badge soon">募集予定</span><p>出店・出演の申込受付は、2026年11月29日（日）12:00〜12月27日（日）23:59 です。参加規約と専用申込フォームは、受付開始にあわせて<a class="txtlink" href="join.html">申込みのページ</a>に掲載します。</p></li>
       <li><time datetime="2026-11-24">2026.11.24</time><span class="badge plan">更新</span><p>出店料・出演料が決まりました。ステージ出演料は無料（第2ステージを設置する場合も無料）、通常ブースの出店料は無料、キッチンカーは1台5,000円（1団体1台まで）です。出店・出演の条件と申込みの流れも更新しました。</p></li>
     </ul>
@@ -434,7 +455,7 @@ PAGES['index.html'] = (head('index.html', '%s｜山口市・湯田温泉のバ�
     <div class="card">
       <h2 class="sub-head">会場・アクセス</h2>
       <dl>
-        <dt>予定会場</dt><dd>湯田温泉こんこんパークを中心に計画中</dd>
+        <dt>%(venue_dt)s</dt><dd>%(venue_dd)s</dd>
         <dt>住所</dt><dd>山口県山口市湯田温泉5-2-15</dd>
         <dt>最寄り駅</dt><dd>JR山口線 湯田温泉駅</dd>
       </dl>
@@ -443,7 +464,7 @@ PAGES['index.html'] = (head('index.html', '%s｜山口市・湯田温泉のバ�
     <div class="card">
       <h2 class="sub-head">主催・お問い合わせ</h2>
       <dl>
-        <dt>主催</dt><dd>%(org)s</dd>
+        <dt>主催</dt><dd>%(org)s</dd>%(cohost_dl)s
         <dt>メール</dt><dd><a class="txtlink" href="mailto:%(mail)s">%(mail)s</a></dd>
         <dt>Instagram</dt><dd><a class="txtlink" href="%(ig)s" target="_blank" rel="noopener">%(ig_name)s</a></dd>
       </dl>
@@ -452,7 +473,7 @@ PAGES['index.html'] = (head('index.html', '%s｜山口市・湯田温泉のバ�
   </div>
 </section>
 </main>
-''' % dict(ph_1=ph('出店者・出演団体の紹介','決まり次第、ここに掲載します。'), news_open=NEWS_OPEN, ways_note=WAYS_NOTE, name=NAME, org=ORG, mail=MAIL, ig=IG, ig_name=IG_NAME, ribbon=ribbon, upd_iso=UPD_ISO, upd_dot=UPD_DOT,
+''' % dict(ph_1=ph('出店者・出演団体の紹介','決まり次第、ここに掲載します。'), news_open=NEWS_OPEN, news_cohost=NEWS_COHOST, cohost_fact=COHOST_FACT, cohost_k=COHOST_K, cohost_dl=COHOST_DL, venue_short=VENUE_SHORT, venue_badge=VENUE_BADGE, venue_dt=VENUE_DT, venue_dd=VENUE_DD, ways_note=WAYS_NOTE, name=NAME, org=ORG, mail=MAIL, ig=IG, ig_name=IG_NAME, ribbon=ribbon, upd_iso=UPD_ISO, upd_dot=UPD_DOT,
            i_visit=ICON['visit'], i_shop=ICON['shop'], i_stage=ICON['stage'], i_help=ICON['help'],
            purpose_head=sec_head('FIND', 'あなたの目的から探す', hid='purpose-h'),
            about_head=sec_head('ABOUT', 'チョコっちゃ‼フェスタって？', hid='about-h'),
@@ -522,7 +543,7 @@ PAGES['enjoy.html'] = (head('enjoy.html', '当日の楽しみ方（チョコ・�
     %(h3)s
     <div class="three">
       <div class="card"><h3>入場</h3><p>入場無料・出入り自由です。来場に申込みは必要ありません。</p><p>商品・有料体験には別途料金がかかります。</p></div>
-      <div class="card"><h3>会場と休憩</h3><p>こんこんパークを中心に開催を計画しています。会場範囲・会場内の案内図・アクセスは、確認ができた情報から順次お知らせします。</p><p>出入りは自由です。ご来場の際は、公開する会場案内と当日の誘導に沿ってお入りください。休憩場所も確定後にご案内します。</p><div class="acts"><a class="btn ghost sm" href="access.html">会場・アクセス →</a></div></div>
+      <div class="card"><h3>会場と休憩</h3><p>%(venue_sent)s会場範囲・会場内の案内図・アクセスは、確認ができた情報から順次お知らせします。</p><p>出入りは自由です。ご来場の際は、公開する会場案内と当日の誘導に沿ってお入りください。休憩場所も確定後にご案内します。</p><div class="acts"><a class="btn ghost sm" href="access.html">会場・アクセス →</a></div></div>
       <div class="card"><h3>雨の日</h3><p>通常の雨天時も開催する方針です。天候により、場所や内容を変更・縮小・中止する場合があります。変更情報はこのHPと公式Instagramでお知らせします。</p><div class="acts"><a class="btn ghost sm" href="faq.html">よくある質問 →</a></div></div>
     </div>
   </div>
@@ -532,7 +553,7 @@ PAGES['enjoy.html'] = (head('enjoy.html', '当日の楽しみ方（チョコ・�
 ''' % dict(h=sec_head('ENJOY', '当日の楽しみ方', 'こんな楽しみ方を準備しています。内容・出店者・時間は、決まり次第このページでお知らせします。', tag='h1', hid='page-h'),
            h_stage=sec_head('STAGE', 'ステージの予定', hid='stage-h'),
            ph_tt=ph('タイムテーブル','出演団体と時間が決まり次第、ここに掲載します。'),
-           ph_perf=ph('出演団体の紹介','決まり次第、ここに掲載します。'), ways_note=WAYS_NOTE, stage_plan=STAGE_PLAN,
+           ph_perf=ph('出演団体の紹介','決まり次第、ここに掲載します。'), ways_note=WAYS_NOTE, stage_plan=STAGE_PLAN, venue_sent=VENUE_SENT,
            h_shops=sec_head('SHOPS', '出店者の紹介', hid='shops-h'),
            ph_shops=ph('出店者の紹介','決まり次第、ここに掲載します。'),
            h2=sec_head('EVENT', 'BINGOとチョコまき', hid='bingo-h'),
@@ -730,7 +751,7 @@ PAGES['access.html'] = (head('access.html', '会場・アクセス（湯田温�
       </div>
       <div class="info">
         <div class="card">
-          <h2 class="nm">湯田温泉こんこんパーク <span class="badge plan">予定会場</span></h2>
+          <h2 class="nm">湯田温泉こんこんパーク <span class="badge plan">%(venue_lbl)s</span></h2>
           <dl>
             <dt>住所</dt><dd>山口県山口市湯田温泉5-2-15</dd>
             <dt>最寄り駅</dt><dd>JR山口線 湯田温泉駅</dd>
@@ -753,14 +774,14 @@ PAGES['access.html'] = (head('access.html', '会場・アクセス（湯田温�
 </section>
 </main>
 %(next)s
-''' % dict(ph_map=ph('会場内の案内図・駐車場','確認ができた情報から、ここに掲載します。'), h=sec_head('ACCESS', '会場・アクセス', 'こんこんパークを中心に開催を計画しています。会場範囲・会場内の案内図・アクセスは、確認ができた情報から順次お知らせします。', tag='h1', hid='page-h'),
+''' % dict(ph_map=ph('会場内の案内図・駐車場','確認ができた情報から、ここに掲載します。'), venue_lbl=('会場（%s）' % CO['status'] if CO['status'] else '会場') if CO else '予定会場', h=sec_head('ACCESS', '会場・アクセス', ('湯田温泉こんこんパークとの共催で開催を予定しています。' if CO else 'こんこんパークを中心に開催を計画しています。') + '会場範囲・会場内の案内図・アクセスは、確認ができた情報から順次お知らせします。', tag='h1', hid='page-h'),
            next=nextstep([('enjoy.html', '来場者向けの案内', '当日の楽しみ方'), ('faq.html', '入場料・雨の日など', 'よくある質問'), ('contact.html', '主催と窓口', 'お問い合わせ・協力')])))
 
 # =====================================================================
 # よくある質問
 # =====================================================================
 FAQ = [
- ('どんなイベントですか？', ['山口市・湯田温泉のこんこんパークを中心に、2027年2月14日（日）の開催を予定しているバレンタインのチョコレートイベントです。チョコやスイーツの出店、贈り物づくり、学生や地域の団体のステージ、チョコ文化の展示などを準備しています。入場無料・出入り自由です。']),
+ ('どんなイベントですか？', [('山口市・湯田温泉こんこんパークで、' if CO else '山口市・湯田温泉のこんこんパークを中心に、') + '2027年2月14日（日）の開催を予定しているバレンタインのチョコレートイベントです。' + ('主催は%s、共催は%s%sです。' % (ORG, CO['name'], '（%s）' % CO['status'] if CO['status'] else '') if CO else '') + 'チョコやスイーツの出店、贈り物づくり、学生や地域の団体のステージ、チョコ文化の展示などを準備しています。入場無料・出入り自由です。']),
  ('入場料はかかりますか？', ['入場は無料で、出入り自由です。商品・有料体験には別途料金がかかります。', 'BINGOは、お買い物と連動した企画として準備中です。参加方法・カードの受取条件・景品は、決まり次第ご案内します。']),
  ('子どもも楽しめますか？', ['ひとりでも、友達や家族とでも楽しめる一日をめざして準備しています。チョコまきなどの企画の参加方法は、安全を確認したうえで決まり次第お知らせします。']),
  ('雨が降ったら中止ですか？', ['通常の雨天時も開催する方針です。天候により、場所や内容を変更・縮小・中止する場合があります。変更情報はこのHPと公式Instagramでお知らせします。']),
@@ -797,7 +818,7 @@ PAGES['contact.html'] = (head('contact.html', 'お問い合わせ・協力｜%s'
   <div class="in">
     %(h)s
     <div class="cts">
-      <div class="ct"><span class="k">主催</span><span class="v">%(org)s</span></div>
+      <div class="ct"><span class="k">主催</span><span class="v">%(org)s</span></div>%(cohost_ct)s
       <div class="ct"><span class="k">代表</span><span class="v">日髙聖一朗</span></div>
       <div class="ct wide"><span class="k">お問い合わせ（メール）</span><span class="v"><a href="mailto:%(mail)s">%(mail)s</a></span><span class="d">出店・出演に関するご相談も、こちらへお寄せください。申込みは<a class="txtlink" href="join.html">申込みのページ</a>から。</span></div>
       <div class="ct wide"><span class="k">公式Instagram</span><span class="v"><a href="%(ig)s" target="_blank" rel="noopener">%(ig_name)s</a></span><span class="d">公式InstagramのDMでもご相談いただけます。</span></div>
@@ -840,7 +861,7 @@ PAGES['contact.html'] = (head('contact.html', 'お問い合わせ・協力｜%s'
 ''' % dict(h=sec_head('CONTACT', 'お問い合わせ・協力', '来場・出店・出演・取材・協力のご相談はこちらへ。', tag='h1', hid='page-h'),
            h2=sec_head('SUPPORT', '企画を一緒につくってくださる方へ', '協賛、物品・設備の協力、展示の提供、企画運営など、関わり方をご相談ください。協力内容やご紹介の方法は、個別に確認します。', hid='support-h'),
            privacy_apply=PRIVACY_APPLY_HTML, privacy_lead=PRIVACY_LEAD, h3=sec_head('PRIVACY', '個人情報について', hid='privacy-h'),
-           org=ORG, mail=MAIL, ig=IG, ig_name=IG_NAME, m_support=mailto('協力・協賛の相談'), ph_sup=(('<h3 class="sub-head" style="margin-top:28px">ご協賛・ご協力いただいている皆さま</h3>' + supporters_html()) if (SUPPORTERS and SUPPORTERS_LIVE) else ph('ご協力いただく皆さまの紹介','承諾をいただいた方から、ここと各ページの下部でご紹介します。')) + tiers_html(),
+           org=ORG, cohost_ct=COHOST_CT, mail=MAIL, ig=IG, ig_name=IG_NAME, m_support=mailto('協力・協賛の相談'), ph_sup=(('<h3 class="sub-head" style="margin-top:28px">ご協賛・ご協力いただいている皆さま</h3>' + supporters_html()) if (SUPPORTERS and SUPPORTERS_LIVE) else ph('ご協力いただく皆さまの紹介','承諾をいただいた方から、ここと各ページの下部でご紹介します。')) + tiers_html(),
            next=nextstep([('join.html', '相談・申込み・料金', '出店・出演の申込み・料金'), ('enjoy.html', '来場者向けの案内', '当日の楽しみ方'), ('faq.html', '入場料・雨の日など', 'よくある質問')])))
 
 # 印刷物向けの短いURL（例: chocotcha.jp/shiho）。目印付きのトップへ転送するだけのページ。検索には載せない
@@ -865,7 +886,7 @@ def supporters_tiles():
         for x in [x for x in SUPPORTERS if x['tier'] == key]:
             inner = ('<img src="%s" alt="%s" loading="lazy">' % (x['logo'], x['name'])) if x.get('logo') else ('<span class="sup-tile-name">%s</span>' % x['name'])
             # 会場（venue）は協賛ではないので rel="sponsored" を付けない
-            rel = 'noopener' if x['tier'] == 'venue' else 'sponsored noopener'
+            rel = 'noopener' if x['tier'] in ('venue', 'cohost') else 'sponsored noopener'
             if x.get('url'):
                 tiles.append('<li><a class="sup-tile" href="%s" target="_blank" rel="%s">%s<span class="sr">%s</span></a></li>' % (x['url'], rel, inner, x['name']))
             else:

@@ -368,7 +368,7 @@ footer .cp a{color:#fff;text-underline-offset:3px}
 @media (max-width:1024px){
   .goals{grid-template-columns:repeat(2,1fr)}
   .pieces{grid-template-columns:repeat(3,1fr)}
-  .facts ul{grid-template-columns:repeat(2,1fr)}
+  .facts ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .flow{grid-template-columns:repeat(3,1fr);row-gap:28px}
   .support-ways{grid-template-columns:repeat(2,1fr)}
 }
@@ -644,3 +644,7 @@ h1,h2,h3{text-wrap:balance}
 
 /* ページをまたぐ案内の1行（来場者向けページから出店・出演のページへ） */
 .xref{margin-top:14px;font-size:14px;color:var(--muted)}
+.nw{white-space:nowrap}
+.sup-tile-name{white-space:nowrap}
+.sup-wall.band{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.facts li{min-width:0}
